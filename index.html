@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olympiad Practice Sprint</title>
+<meta name="theme-color" content="#1f4fd8">
+<meta name="description" content="Timed 25-minute maths olympiad practice for Grades 5-6: 16 minutes of questions, 9 minutes of review.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Maths Sprint">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one narrow column, one task per screen, a sticky clock while the timer runs. */
+:root{--bg:#f1f4f9;--surface:#ffffff;--ink:#152238;--muted:#56637c;--line:#d3dae6;--accent:#1f4fd8;--on-accent:#ffffff;--mark:#f2b705;--good:#1a7f4b;--bad:#c0352b;--tri:#cfd6f6;--sq:#cfe8d2;
+--display:"Bricolage Grotesque","Trebuchet MS",sans-serif;--body:"Atkinson Hyperlegible",Verdana,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1624;--surface:#19233a;--ink:#e8edf7;--muted:#9aa7c0;--line:#2e3c5a;--accent:#8aa9ff;--on-accent:#0f1624;--mark:#f2c230;--good:#4cc38a;--bad:#ff8375;--tri:#3a4780;--sq:#2f5a3c}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1624;--surface:#19233a;--ink:#e8edf7;--muted:#9aa7c0;--line:#2e3c5a;--accent:#8aa9ff;--on-accent:#0f1624;--mark:#f2c230;--good:#4cc38a;--bad:#ff8375;--tri:#3a4780;--sq:#2f5a3c}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.5 var(--body)}
+main{max-width:640px;margin:0 auto;padding:20px 16px 56px}
+h1,h2{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.1}
+h1{font-size:34px;font-weight:800}
+h2{font-size:24px;font-weight:800}
+p{margin:0}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{border:2px solid var(--line);background:var(--surface);border-radius:10px;padding:12px 16px;font-weight:700;min-height:48px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn:disabled{opacity:.4;cursor:default}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.num{font-variant-numeric:tabular-nums}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.85em;line-height:1.15;margin:0 2px}
+.fr span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.fr span:last-child{padding:0 4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.rules{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.rules li{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:baseline}
+.rules b{font-family:var(--display);font-size:20px;color:var(--accent)}
+</style>
+<section id="start" class="stack">
+  <p class="muted small">Grades 5-6 past paper · 8 selected questions</p>
+  <h1>Olympiad Practice Sprint</h1>
+  <p>Sixteen minutes of questions, then nine minutes looking closely at two of them. Paper and pencil only.</p>
+  <div class="card">
+    <ul class="rules">
+      <li><b>16:00</b><span>Eight questions. The clock starts when you press the button.</span></li>
+      <li><b>2:00</b><span>Stuck for two minutes? Mark the question and move on. You can come back.</span></li>
+      <li><b>9:00</b><span>Review two questions and decide what went wrong: the wording, the setup or the calculation.</span></li>
+      <li><b>+1</b><span>One bonus question at the end, with no hints.</span></li>
+    </ul>
+  </div>
+  <p class="muted small">No calculator. Answers stay hidden until the review.</p>
+  <div class="row"><button class="btn primary" id="startBtn" type="button">Start the 16 minutes</button></div>
+</section>
+
+<style>
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}
+.clock{font-family:var(--display);font-weight:800;font-size:30px;font-variant-numeric:tabular-nums}
+.clock.low{color:var(--bad)}
+.chips{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.chip{border:2px solid var(--line);background:var(--surface);border-radius:8px;height:40px;font-weight:700;padding:0;position:relative}
+.chip.done{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.chip.marked::after{content:"";position:absolute;top:-5px;right:-5px;width:12px;height:12px;border-radius:50%;background:var(--mark);border:2px solid var(--bg)}
+.chip.cur{outline:3px solid var(--ink);outline-offset:1px}
+.qtext{font-size:19px;line-height:1.55}
+.fig{display:flex;justify-content:center}
+.fig svg{width:100%;max-width:340px;height:auto}
+.fig text{fill:var(--ink);font-family:var(--body)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts.long{grid-template-columns:1fr}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;border:2px solid var(--line);background:var(--surface);border-radius:10px;padding:12px 14px;min-height:54px}
+.opt b{font-family:var(--display);color:var(--muted)}
+.opt.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.opt.sel b{color:var(--accent)}
+.opt.right{border-color:var(--good);box-shadow:inset 0 0 0 1px var(--good)}
+.opt.wrongc{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
+.opt:disabled{cursor:default;opacity:1}
+.nudge{border-left:6px solid var(--mark);background:var(--surface);border-radius:8px;padding:10px 14px;font-weight:700}
+.nav{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:10px}
+.btn.markb{border-color:var(--mark)}
+@media (max-width:400px){.opts{grid-template-columns:1fr}.clock{font-size:26px}}
+</style>
+<section id="solve" class="stack" hidden>
+  <div class="bar">
+    <div><div class="small muted">Time left</div><div class="clock" id="clock">16:00</div></div>
+    <button class="btn" id="finishBtn" type="button">Finish</button>
+  </div>
+  <div class="chips" id="chips" aria-label="Questions"></div>
+  <div class="card stack">
+    <div class="row" style="justify-content:space-between"><b id="qmeta"></b><span class="small muted" id="qtag"></span></div>
+    <div class="fig" id="qfig"></div>
+    <p class="qtext" id="qtext"></p>
+    <div class="opts" id="opts"></div>
+  </div>
+  <p class="nudge" id="nudge" hidden>Two minutes on this one. Mark it and move on.</p>
+  <div class="nav">
+    <button class="btn" id="prevBtn" type="button">Back</button>
+    <button class="btn markb" id="markBtn" type="button">Mark and move on</button>
+    <button class="btn" id="nextBtn" type="button">Next</button>
+  </div>
+</section>
+
+<style>
+.big{font-family:var(--display);font-weight:800;font-size:64px;line-height:1}
+.list{display:flex;flex-direction:column}
+.item{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.pill{font-size:13px;font-weight:700;border-radius:99px;padding:3px 10px;border:2px solid currentColor;white-space:nowrap}
+.pill.ok{color:var(--good)}.pill.no{color:var(--bad)}.pill.sk{color:var(--muted)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--mark);margin-left:6px}
+</style>
+<section id="score" class="stack" hidden>
+  <p class="muted small">Questions done</p>
+  <div class="row" style="align-items:baseline"><span class="big num" id="scoreBig"></span><span class="muted" id="scoreSub"></span></div>
+  <div class="card list" id="scoreList"></div>
+  <p class="muted small">A yellow dot means you marked the question. Answers are still hidden.</p>
+  <div class="row"><button class="btn primary" id="reviewBtn" type="button">Start the 9-minute review</button></div>
+</section>
+
+<style>
+.tags{display:grid;grid-template-columns:1fr;gap:8px}
+.tags .btn{text-align:left;font-weight:400}
+.tags .btn b{display:block}
+.method{border-left:6px solid var(--good);padding:4px 0 4px 14px}
+</style>
+<section id="review" class="stack" hidden>
+  <div class="bar">
+    <div><div class="small muted">Review time</div><div class="clock" id="rclock">9:00</div></div>
+    <b id="rcount"></b>
+  </div>
+  <div class="card stack">
+    <div class="row" style="justify-content:space-between"><b id="rmeta"></b><span class="small muted" id="rtag"></span></div>
+    <div class="fig" id="rfig"></div>
+    <p class="qtext" id="rtext"></p>
+    <div class="opts" id="ropts"></div>
+    <p id="rstatus" style="font-weight:700"></p>
+  </div>
+  <div class="stack" id="rask">
+    <p id="raskText"></p>
+    <div class="tags" id="rtags"></div>
+  </div>
+  <div class="card stack" id="rreveal" hidden>
+    <b id="rans"></b>
+    <p class="method" id="rmethod"></p>
+  </div>
+  <div class="row"><button class="btn primary" id="rnext" type="button" hidden>Next</button></div>
+</section>
+
+<section id="bonus" class="stack" hidden>
+  <p class="muted small">Bonus question · no hints</p>
+  <h2>One more</h2>
+  <div class="card stack">
+    <p class="qtext" id="btext"></p>
+    <div class="opts" id="bopts"></div>
+    <p id="bstatus" style="font-weight:700"></p>
+  </div>
+  <div class="stack" id="bask" hidden>
+    <p>How did you solve it?</p>
+    <div class="tags" id="btags">
+      <button class="btn" type="button" data-s="1"><b>I subtracted the two sums</b>The father appears in both, so he cancels.</button>
+      <button class="btn" type="button" data-s="0"><b>Another way</b>I tried ages, used letters, or guessed.</button>
+    </div>
+  </div>
+  <div class="card" id="breveal" hidden><p class="method" id="bmethod"></p></div>
+  <div class="row"><button class="btn primary" id="bnext" type="button" hidden>See the summary</button></div>
+</section>
+
+<style>
+details{border-top:1px solid var(--line);padding:10px 0}
+details:first-child{border-top:0}
+summary{cursor:pointer;display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;list-style:none}
+summary::-webkit-details-marker{display:none}
+details p{margin-top:8px}
+.next li{margin-bottom:6px}
+.next{margin:0;padding-left:20px}
+textarea{width:100%;min-height:160px;font:14px/1.4 var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px}
+</style>
+<section id="summary" class="stack" hidden>
+  <p class="muted small">Session summary</p>
+  <div class="row" style="align-items:baseline"><span class="big num" id="sumBig"></span><span class="muted" id="sumSub"></span></div>
+  <div class="card stack">
+    <h2>Practise next</h2>
+    <ul class="next" id="sumNext"></ul>
+  </div>
+  <div class="card">
+    <h2 style="margin-bottom:8px">Every question</h2>
+    <p class="muted small" style="margin-bottom:6px">Tap a question to see the answer and method.</p>
+    <div id="sumList"></div>
+  </div>
+  <div class="row">
+    <button class="btn primary" id="copyBtn" type="button">Copy summary</button>
+    <button class="btn" id="againBtn" type="button">Start again</button>
+  </div>
+  <label class="small muted" for="copyBox" id="copyLabel" hidden>Copying is blocked here. Select the text below instead.</label>
+  <textarea id="copyBox" hidden readonly></textarea>
+</section>
+
+</main>
+<script>
+const F=(a,b)=>'<span class="fr"><span>'+a+'</span><span>'+b+'</span></span>';
+const FIG17='<svg viewBox="-120 -90 240 210" role="img" aria-label="A blue triangle in the middle, a green square on each of its three sides, and a blue triangle on the outer side of each square"><g stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><g fill="var(--sq)"><polygon points="-30,0 30,0 30,60 -30,60"/><polygon points="30,0 0,-51.96 51.96,-81.96 81.96,-30"/><polygon points="-30,0 0,-51.96 -51.96,-81.96 -81.96,-30"/></g><g fill="var(--tri)"><polygon points="-30,0 30,0 0,-51.96"/><polygon points="-30,60 30,60 0,111.96"/><polygon points="51.96,-81.96 111.96,-81.96 81.96,-30"/><polygon points="-51.96,-81.96 -111.96,-81.96 -81.96,-30"/></g></g></svg>';
+const FIG21=(()=>{const d=[['James',32],['Ava',24],['Noah',28],['Zoe',36]];let s='<svg viewBox="0 0 320 222" role="img" aria-label="Bar chart of pages read after school: James 32, Ava 24, Noah 28, Zoe 36"><text x="175" y="12" text-anchor="middle" font-size="12" font-weight="700">Pages read after school</text>';
+for(let v=0;v<=40;v+=8){const y=184-v*4;s+='<line x1="40" x2="310" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="34" y="'+(y+4)+'" text-anchor="end" font-size="11">'+v+'</text>';}
+d.forEach((r,k)=>{const x=58+k*66,h=r[1]*4;s+='<rect x="'+x+'" y="'+(184-h)+'" width="44" height="'+h+'" fill="var(--mark)"/><text x="'+(x+22)+'" y="'+(178-h)+'" text-anchor="middle" font-size="11">'+r[1]+'</text><text x="'+(x+22)+'" y="200" text-anchor="middle" font-size="12">'+r[0]+'</text>';});
+return s+'<line x1="40" x2="310" y1="184" y2="184" stroke="currentColor"/><text x="175" y="218" text-anchor="middle" font-size="11">Student</text></svg>';})();
+
+const QS=[
+{p:1,t:'Divisibility',q:'The code for a suitcase lock is a 3-digit number. It can be divided exactly by 4 and by 10. Which of these could be the code?',o:['130','250','570','640'],a:3,
+ m:'A number divisible by both 4 and 10 is divisible by 20. Only 640 works: 640 ÷ 20 = 32.'},
+{p:7,t:'Fractions',q:'Bob has a strip of fabric '+F(13,4)+' cm long. He cuts '+F(1,2)+' cm off one end and '+F(3,8)+' cm off the other end. He divides what is left into 19 equal parts. How long is each part?',o:[F(1,3)+' cm',F(1,6)+' cm',F(1,7)+' cm',F(1,8)+' cm'],a:3,
+ m:'Change everything to eighths: '+F(26,8)+' − '+F(4,8)+' − '+F(3,8)+' = '+F(19,8)+'. Dividing by 19 gives '+F(1,8)+' cm.'},
+{p:12,t:'Sequences',q:'In an arithmetic sequence, the 2nd term is 53 and the 4th term is 65. What is the 1st term?',o:['45','46','47','48'],a:2,
+ m:'From the 2nd term to the 4th is two steps, and 65 − 53 = 12, so one step is 6. The 1st term is 53 − 6 = 47.'},
+{p:17,t:'Perimeter',f:FIG17,q:'Each blue triangle is equilateral and has a perimeter of 18 cm. Each green shape is a square. What is the perimeter of the whole figure?',o:['54 cm','60 cm','66 cm','72 cm'],a:3,
+ m:'Each triangle side is 18 ÷ 3 = 6 cm, and every edge in the figure is 6 cm. Walk around the outside: each square shows 2 edges and each outer triangle shows 2 edges. That is 12 edges, and 12 × 6 = 72 cm. The middle triangle is not on the outside at all.'},
+{p:21,t:'Charts',f:FIG21,long:true,q:'The bar chart shows how many pages four students read after school. Which question can you answer using only this chart?',o:['How many minutes did Zoe read each day?','How many more pages did Zoe read than Ava?','What kind of book does James like best?','How many pages did the whole class read last month?'],a:1,
+ m:'The chart only shows pages for these four students. Zoe read 36 and Ava read 24, so you can answer B: 12 more pages. Minutes, book types and the whole class are not on the chart.'},
+{p:24,t:'Probability',q:'Two fair dice are rolled, one yellow and one blue. What is the probability that the yellow die shows a number less than 4 and the blue die shows a number greater than 4?',o:[F(1,6),F(1,5),F(1,4),F(1,3)],a:0,
+ m:'Yellow less than 4 means 1, 2 or 3: '+F(3,6)+'. Blue greater than 4 means 5 or 6: '+F(2,6)+'. Multiply: '+F(3,6)+' × '+F(2,6)+' = '+F(6,36)+' = '+F(1,6)+'.'},
+{p:28,t:'Age reasoning',q:'Anna’s age plus her father’s age is 50. Her father’s age plus her grandfather’s age is 120. How old was her grandfather when Anna was born?',o:['60','70','80','90'],a:1,
+ m:'The question asks for the gap between grandfather and Anna. The father is in both sums, so subtract them and he cancels: 120 − 50 = 70. You never need anyone’s actual age.'},
+{p:30,t:'Logic',long:true,q:'A basket holds 40 oranges and 40 bananas. Tom takes 40 fruits and Jerry gets the rest. Which statement is always true?',o:['Tom has the same number of oranges as bananas.','Tom has as many bananas as Jerry has oranges.','Tom has at least one orange.','Tom has as many bananas as Jerry has bananas.'],a:1,
+ m:'Say Tom takes some number of bananas. The rest of his 40 fruits are oranges, so the oranges left for Jerry match Tom’s bananas exactly. Test it: Tom takes 10 bananas and 30 oranges, Jerry gets 10 oranges. A, C and D fail if Tom takes 40 bananas.'}
+];
+const BONUS={q:'Clara’s age plus her father’s age is 55. Her father’s age plus her grandfather’s age is 115. How old was her grandfather when Clara was born?',o:['55','60','65','70'],a:1,
+ m:'Same idea as the Anna question: subtract the sums and the father cancels. 115 − 55 = 60.'};
+const TAGS=[['wording','Wording','I misread the question or answered a different one.'],['setup','Setup','I picked the wrong method or did not know how to start.'],['calc','Calculation','My method was fine. I slipped in the working.'],['time','Time','I did not get to it or ran out of time.']];
+const SOLVE=16*60000,REVIEW=9*60000,N=QS.length,L='ABCD';
+const $=s=>document.querySelector(s);
+const fmt=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+let S,phase='start',t0=0,last=0,used=0,rT0=0,armed=false,picks=[],ri=0;
+function reset(){S={i:0,ans:Array(N).fill(null),mark:Array(N).fill(false),time:Array(N).fill(0),nudged:Array(N).fill(false),tags:{},bonus:null};}
+function view(id){document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==id);window.scrollTo(0,0);}
+function optsHTML(q,sel,lock,reveal){return q.o.map((o,k)=>'<button type="button" class="opt'+(sel===k?' sel':'')+(reveal&&k===q.a?' right':'')+(reveal&&sel===k&&k!==q.a?' wrongc':'')+'" data-k="'+k+'"'+(lock?' disabled':'')+' aria-pressed="'+(sel===k)+'"><b>'+L[k]+'</b><span>'+o+'</span></button>').join('');}
+const isRight=i=>S.ans[i]===QS[i].a;
+const score=()=>QS.filter((q,i)=>isRight(i)).length;
+
+/* solve */
+function chips(){$('#chips').innerHTML=QS.map((q,i)=>'<button type="button" class="chip'+(S.ans[i]!==null?' done':'')+(S.mark[i]?' marked':'')+(i===S.i?' cur':'')+'" data-i="'+i+'" aria-label="Question '+(i+1)+(S.mark[i]?', marked':'')+'">'+(i+1)+'</button>').join('');}
+function showQ(){const q=QS[S.i];$('#qmeta').textContent='Question '+(S.i+1)+' of '+N;$('#qtag').textContent='Paper Q'+q.p+' · '+q.t;$('#qfig').innerHTML=q.f||'';$('#qfig').hidden=!q.f;$('#qtext').innerHTML=q.q;
+ $('#opts').className='opts'+(q.long?' long':'');$('#opts').innerHTML=optsHTML(q,S.ans[S.i],false,false);
+ $('#prevBtn').disabled=S.i===0;$('#nextBtn').disabled=S.i===N-1;$('#nudge').hidden=true;chips();}
+function go(n){S.i=Math.max(0,Math.min(N-1,n));showQ();window.scrollTo(0,0);}
+$('#startBtn').onclick=()=>{reset();phase='solve';t0=last=Date.now();view('solve');showQ();};
+$('#opts').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const k=+b.dataset.k;S.ans[S.i]=S.ans[S.i]===k?null:k;$('#opts').innerHTML=optsHTML(QS[S.i],S.ans[S.i],false,false);$('#nudge').hidden=true;chips();};
+$('#chips').onclick=e=>{const b=e.target.closest('.chip');if(b)go(+b.dataset.i);};
+$('#prevBtn').onclick=()=>go(S.i-1);
+$('#nextBtn').onclick=()=>go(S.i+1);
+$('#markBtn').onclick=()=>{S.mark[S.i]=true;if(S.i<N-1)go(S.i+1);else{const u=S.ans.findIndex(a=>a===null);go(u>=0&&u!==S.i?u:S.i);}};
+$('#finishBtn').onclick=()=>{const un=S.ans.filter(a=>a===null).length;if(un&&!armed){armed=true;$('#finishBtn').textContent=un+' unanswered. Tap again';setTimeout(()=>{armed=false;$('#finishBtn').textContent='Finish';},4000);}else finish();};
+function finish(){used=Math.min(SOLVE,Date.now()-t0);phase='score';armed=false;$('#finishBtn').textContent='Finish';
+ $('#scoreBig').textContent=score()+' / '+N;$('#scoreSub').textContent='in '+fmt(used);
+ $('#scoreList').innerHTML=QS.map((q,i)=>'<div class="item"><span>Q'+(i+1)+' · '+q.t+(S.mark[i]?'<span class="dot" title="Marked"></span>':'')+'</span><span class="num muted small">'+fmt(S.time[i])+'</span>'+pill(i)+'</div>').join('');
+ view('score');}
+function pill(i){return S.ans[i]===null?'<span class="pill sk">Skipped</span>':isRight(i)?'<span class="pill ok">Correct</span>':'<span class="pill no">Wrong</span>';}
+
+/* review */
+function pick(){const idx=QS.map((q,i)=>i);const wrong=idx.filter(i=>S.ans[i]!==null&&!isRight(i)),skip=idx.filter(i=>S.ans[i]===null);
+ const r=wrong.concat(skip).slice(0,2).map(i=>({i,kind:'miss'}));
+ idx.filter(isRight).sort((a,b)=>S.time[b]-S.time[a]).forEach(i=>{if(r.length<2)r.push({i,kind:'slow'});});return r;}
+$('#reviewBtn').onclick=()=>{picks=pick();ri=0;phase='review';rT0=Date.now();view('review');showR();};
+function showR(){const p=picks[ri],q=QS[p.i];$('#rcount').textContent=(ri+1)+' of '+picks.length;$('#rmeta').textContent='Question '+(p.i+1);$('#rtag').textContent='Paper Q'+q.p+' · '+q.t;
+ $('#rfig').innerHTML=q.f||'';$('#rfig').hidden=!q.f;$('#rtext').innerHTML=q.q;$('#ropts').className='opts'+(q.long?' long':'');$('#ropts').innerHTML=optsHTML(q,S.ans[p.i],true,false);
+ $('#rreveal').hidden=true;$('#rnext').hidden=true;$('#rask').hidden=false;
+ if(p.kind==='miss'){$('#rstatus').textContent=S.ans[p.i]===null?'You left this one blank.':'You chose '+L[S.ans[p.i]]+'. That is not the answer.';$('#rstatus').style.color='var(--bad)';
+  $('#raskText').textContent='Try it again on paper before you look. Then choose what went wrong.';
+  $('#rtags').innerHTML=TAGS.map(t=>'<button class="btn" type="button" data-t="'+t[0]+'"><b>'+t[1]+'</b>'+t[2]+'</button>').join('');}
+ else{$('#rstatus').textContent='You got this right. It took you '+fmt(S.time[p.i])+', one of your slowest.';$('#rstatus').style.color='var(--good)';
+  $('#raskText').textContent='Explain your method out loud. Then compare it with this one.';
+  $('#rtags').innerHTML='<button class="btn" type="button" data-t="show"><b>Show the method</b>See if there is a faster way.</button>';}
+ window.scrollTo(0,0);}
+$('#rtags').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=picks[ri],q=QS[p.i];if(b.dataset.t!=='show')S.tags[p.i]=b.dataset.t;
+ $('#ropts').innerHTML=optsHTML(q,S.ans[p.i],true,true);$('#rans').textContent='Answer: '+L[q.a];$('#rmethod').innerHTML=q.m;$('#rask').hidden=true;$('#rreveal').hidden=false;
+ $('#rnext').hidden=false;$('#rnext').textContent=ri<picks.length-1?'Next question':'Go to the bonus question';};
+$('#rnext').onclick=()=>{if(ri<picks.length-1){ri++;showR();}else startBonus();};
+
+/* bonus */
+function startBonus(){phase='bonus';$('#btext').textContent=BONUS.q;$('#bopts').innerHTML=optsHTML(BONUS,null,false,false);$('#bstatus').textContent='';$('#bask').hidden=true;$('#breveal').hidden=true;$('#bnext').hidden=true;view('bonus');}
+$('#bopts').onclick=e=>{const b=e.target.closest('.opt');if(!b||S.bonus)return;const k=+b.dataset.k,ok=k===BONUS.a;S.bonus={ok,shortcut:null};
+ $('#bopts').innerHTML=optsHTML(BONUS,k,true,true);$('#bstatus').textContent=ok?'Correct.':'Not this time. The answer is '+L[BONUS.a]+'.';$('#bstatus').style.color=ok?'var(--good)':'var(--bad)';$('#bask').hidden=false;};
+$('#btags').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.bonus.shortcut=b.dataset.s==='1';$('#bask').hidden=true;$('#bmethod').textContent=BONUS.m;$('#breveal').hidden=false;$('#bnext').hidden=false;};
+$('#bnext').onclick=summary;
+
+/* summary */
+function advice(){const c={};Object.values(S.tags).forEach(t=>c[t]=(c[t]||0)+1);const a=[];
+ if(c.wording)a.push('Wording: read the last line of each question twice and underline what it asks for before starting.');
+ if(c.setup)a.push('Setup: before calculating, say the plan in one sentence. Practise more questions where the method is the hard part.');
+ if(c.calc)a.push('Calculation: write every step on paper and check the answer with a quick estimate.');
+ if(c.time)a.push('Time: use the two-minute rule sooner, so the easy marks at the end are not lost.');
+ const b=S.bonus;
+ if(b&&b.ok&&b.shortcut)a.push('Bonus: the subtract-the-sums shortcut has stuck.');
+ else if(b&&b.ok)a.push('Bonus: right answer, but without the shortcut. Try one more two-sum age question and look for what cancels.');
+ else if(b)a.push('Bonus: the age shortcut has not stuck yet. Redo the Anna and Clara questions side by side.');
+ if(!Object.keys(c).length)a.push('No mistakes to sort this time. Next session, swap in harder ones from the paper: Q2, 3, 13, 15, 19 and 26.');
+ return a;}
+function tagName(t){const x=TAGS.find(y=>y[0]===t);return x?x[1]:'';}
+function summaryText(){let s='Olympiad Practice Sprint\nScore: '+score()+'/'+N+' in '+fmt(used)+'\n';
+ QS.forEach((q,i)=>{s+='Paper Q'+q.p+' ('+q.t+'): '+(S.ans[i]===null?'skipped':isRight(i)?'correct':'wrong')+', '+fmt(S.time[i])+(S.mark[i]?', marked':'')+(S.tags[i]?', cause: '+tagName(S.tags[i]).toLowerCase():'')+'\n';});
+ if(S.bonus)s+='Bonus (Paper Q29): '+(S.bonus.ok?'correct':'wrong')+(S.bonus.shortcut?', used the shortcut':', no shortcut')+'\n';
+ return s+'Practise next:\n'+advice().map(x=>'- '+x).join('\n');}
+function summary(){phase='summary';$('#sumBig').textContent=score()+' / '+N;$('#sumSub').textContent='in '+fmt(used)+(S.bonus?' · bonus '+(S.bonus.ok?'correct':'wrong'):'');
+ $('#sumNext').innerHTML=advice().map(x=>'<li>'+x+'</li>').join('');
+ $('#sumList').innerHTML=QS.map((q,i)=>'<details><summary><span>Paper Q'+q.p+' · '+q.t+(S.tags[i]?' <span class="muted small">('+tagName(S.tags[i])+')</span>':'')+'</span><span class="num muted small">'+fmt(S.time[i])+'</span>'+pill(i)+'</summary><p><b>Answer: '+L[q.a]+'</b>'+(S.ans[i]!==null&&!isRight(i)?' <span class="muted">(chose '+L[S.ans[i]]+')</span>':'')+'</p><p class="method">'+q.m+'</p></details>').join('');
+ $('#copyBox').hidden=true;$('#copyLabel').hidden=true;$('#copyBtn').textContent='Copy summary';view('summary');}
+$('#copyBtn').onclick=()=>{const t=summaryText();const fail=()=>{$('#copyBox').value=t;$('#copyBox').hidden=false;$('#copyLabel').hidden=false;};
+ try{navigator.clipboard.writeText(t).then(()=>{$('#copyBtn').textContent='Copied';},fail);}catch(e){fail();}};
+$('#againBtn').onclick=()=>{phase='start';view('start');};
+
+setInterval(()=>{const now=Date.now();
+ if(phase==='solve'){S.time[S.i]+=now-last;last=now;const left=SOLVE-(now-t0);const c=$('#clock');c.textContent=fmt(left);c.classList.toggle('low',left<120000);
+  if(S.time[S.i]>120000&&S.ans[S.i]===null&&!S.nudged[S.i]){S.nudged[S.i]=true;$('#nudge').hidden=false;}
+  if(left<=0)finish();}
+ else if(phase==='review'){const left=REVIEW-(now-rT0);$('#rclock').textContent=left>0?fmt(left):'Time';}
+},250);
+reset();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
+</script>
+</body>
+</html>
