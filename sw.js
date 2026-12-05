@@ -1,5 +1,5 @@
 // Offline support. Bump CACHE when files change so old copies are dropped.
-const CACHE = 'sprint-v2';
+const CACHE = 'sprint-v3';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
