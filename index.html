@@ -13,13 +13,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Maths Sprint">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Noto+Sans+Arabic:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* Layout idea: one narrow column, one task per screen, a sticky clock while the timer runs. */
-:root{--bg:#f1f4f9;--surface:#ffffff;--ink:#152238;--muted:#56637c;--line:#d3dae6;--accent:#1f4fd8;--on-accent:#ffffff;--mark:#f2b705;--good:#1a7f4b;--bad:#c0352b;--tri:#cfd6f6;--sq:#cfe8d2;
---display:"Bricolage Grotesque","Trebuchet MS",sans-serif;--body:"Atkinson Hyperlegible",Verdana,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1624;--surface:#19233a;--ink:#e8edf7;--muted:#9aa7c0;--line:#2e3c5a;--accent:#8aa9ff;--on-accent:#0f1624;--mark:#f2c230;--good:#4cc38a;--bad:#ff8375;--tri:#3a4780;--sq:#2f5a3c}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1624;--surface:#19233a;--ink:#e8edf7;--muted:#9aa7c0;--line:#2e3c5a;--accent:#8aa9ff;--on-accent:#0f1624;--mark:#f2c230;--good:#4cc38a;--bad:#ff8375;--tri:#3a4780;--sq:#2f5a3c}
+/* Layout idea: one narrow column, one task per screen, a sticky bar while working. */
+:root{--bg:#f1f4f9;--surface:#ffffff;--ink:#152238;--muted:#56637c;--line:#d3dae6;--accent:#1f4fd8;--on-accent:#ffffff;--mark:#f2b705;--good:#1a7f4b;--bad:#c0352b;--tri:#cfd6f6;--sq:#cfe8d2;--yel:#f7e9ad;
+--display:"Bricolage Grotesque","Trebuchet MS",sans-serif;--body:"Atkinson Hyperlegible",Verdana,sans-serif;--arf:"Noto Sans Arabic",Tahoma,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1624;--surface:#19233a;--ink:#e8edf7;--muted:#9aa7c0;--line:#2e3c5a;--accent:#8aa9ff;--on-accent:#0f1624;--mark:#f2c230;--good:#4cc38a;--bad:#ff8375;--tri:#3a4780;--sq:#2f5a3c;--yel:#5f5220}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1624;--surface:#19233a;--ink:#e8edf7;--muted:#9aa7c0;--line:#2e3c5a;--accent:#8aa9ff;--on-accent:#0f1624;--mark:#f2c230;--good:#4cc38a;--bad:#ff8375;--tri:#3a4780;--sq:#2f5a3c;--yel:#5f5220}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:400 17px/1.5 var(--body)}
@@ -40,6 +40,8 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outli
 .muted{color:var(--muted)}
 .small{font-size:14px}
 .num{font-variant-numeric:tabular-nums}
+.ar{font-family:var(--arf);line-height:1.9}
+.ar [dir="ltr"]{display:inline-block;max-width:100%;font-family:var(--body)}
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.85em;line-height:1.15;margin:0 2px}
 .fr span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
 .fr span:last-child{padding:0 4px}
@@ -55,19 +57,25 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outli
 .rules b{font-family:var(--display);font-size:20px;color:var(--accent)}
 </style>
 <section id="start" class="stack">
-  <p class="muted small">Grades 5-6 past paper · 8 selected questions</p>
+  <p class="muted small">Grades 5-6 past paper</p>
   <h1>Olympiad Practice Sprint</h1>
-  <p>Sixteen minutes of questions, then nine minutes looking closely at two of them. Paper and pencil only.</p>
-  <div class="card">
+  <p>Paper and pencil only. No calculator.</p>
+  <div class="card stack">
+    <h2>25-minute sprint</h2>
     <ul class="rules">
-      <li><b>16:00</b><span>Eight questions. The clock starts when you press the button.</span></li>
-      <li><b>2:00</b><span>Stuck for two minutes? Mark the question and move on. You can come back.</span></li>
-      <li><b>9:00</b><span>Review two questions and decide what went wrong: the wording, the setup or the calculation.</span></li>
+      <li><b>16:00</b><span>Eight questions against the clock. Answers stay hidden.</span></li>
+      <li><b>2:00</b><span>Stuck for two minutes? Mark the question and move on.</span></li>
+      <li><b>9:00</b><span>Review two questions: was it the wording, the setup or the calculation?</span></li>
       <li><b>+1</b><span>One bonus question at the end, with no hints.</span></li>
     </ul>
+    <div class="row"><button class="btn primary" id="startBtn" type="button">Start the 16 minutes</button></div>
   </div>
-  <p class="muted small">No calculator. Answers stay hidden until the review.</p>
-  <div class="row"><button class="btn primary" id="startBtn" type="button">Start the 16 minutes</button></div>
+  <div class="card stack">
+    <h2>Full paper · 30 questions</h2>
+    <p>Work through all 30 at your own pace. For any question you can show the answer and an easy way to solve it, in English and Arabic. Your progress is saved on this device.</p>
+    <p class="ar" dir="rtl" lang="ar">حلّ الأسئلة الثلاثين على مهلك. يمكنك إظهار الإجابة وطريقة حل سهلة لأي سؤال بالعربية والإنجليزية.</p>
+    <div class="row"><button class="btn primary" id="paperBtn" type="button">Open the full paper</button></div>
+  </div>
 </section>
 
 <style>
@@ -77,6 +85,9 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outli
 .chips{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
 .chip{border:2px solid var(--line);background:var(--surface);border-radius:8px;height:40px;font-weight:700;padding:0;position:relative}
 .chip.done{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.chip.ok{background:var(--good);border-color:var(--good);color:var(--surface)}
+.chip.no{background:var(--bad);border-color:var(--bad);color:var(--surface)}
+.chip.seen{border-style:dashed;border-color:var(--muted);color:var(--muted)}
 .chip.marked::after{content:"";position:absolute;top:-5px;right:-5px;width:12px;height:12px;border-radius:50%;background:var(--mark);border:2px solid var(--bg)}
 .chip.cur{outline:3px solid var(--ink);outline-offset:1px}
 .qtext{font-size:19px;line-height:1.55}
@@ -94,7 +105,11 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outli
 .opt:disabled{cursor:default;opacity:1}
 .nudge{border-left:6px solid var(--mark);background:var(--surface);border-radius:8px;padding:10px 14px;font-weight:700}
 .nav{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:10px}
+.nav2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .btn.markb{border-color:var(--mark)}
+.method{border-left:6px solid var(--good);padding:4px 0 4px 14px}
+.method.ar{border-left:0;border-right:6px solid var(--good);padding:4px 14px 4px 0}
+.methods{display:flex;flex-direction:column;gap:12px}
 @media (max-width:400px){.opts{grid-template-columns:1fr}.clock{font-size:26px}}
 </style>
 <section id="solve" class="stack" hidden>
@@ -138,7 +153,6 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outli
 .tags{display:grid;grid-template-columns:1fr;gap:8px}
 .tags .btn{text-align:left;font-weight:400}
 .tags .btn b{display:block}
-.method{border-left:6px solid var(--good);padding:4px 0 4px 14px}
 </style>
 <section id="review" class="stack" hidden>
   <div class="bar">
@@ -158,7 +172,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outli
   </div>
   <div class="card stack" id="rreveal" hidden>
     <b id="rans"></b>
-    <p class="method" id="rmethod"></p>
+    <div class="methods" id="rmethod"></div>
   </div>
   <div class="row"><button class="btn primary" id="rnext" type="button" hidden>Next</button></div>
 </section>
@@ -178,7 +192,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outli
       <button class="btn" type="button" data-s="0"><b>Another way</b>I tried ages, used letters, or guessed.</button>
     </div>
   </div>
-  <div class="card" id="breveal" hidden><p class="method" id="bmethod"></p></div>
+  <div class="card" id="breveal" hidden><div class="methods" id="bmethod"></div></div>
   <div class="row"><button class="btn primary" id="bnext" type="button" hidden>See the summary</button></div>
 </section>
 
@@ -206,45 +220,164 @@ textarea{width:100%;min-height:160px;font:14px/1.4 var(--body);color:var(--ink);
   </div>
   <div class="row">
     <button class="btn primary" id="copyBtn" type="button">Copy summary</button>
-    <button class="btn" id="againBtn" type="button">Start again</button>
+    <button class="btn" id="againBtn" type="button">Home</button>
   </div>
   <label class="small muted" for="copyBox" id="copyLabel" hidden>Copying is blocked here. Select the text below instead.</label>
   <textarea id="copyBox" hidden readonly></textarea>
 </section>
 
+<style>
+.chiprow{display:flex;gap:6px;overflow-x:auto;padding:5px 3px;position:relative;scrollbar-width:thin}
+.chiprow .chip{flex:0 0 44px}
+.reveal{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
+.reveal span{font-weight:400;font-size:15px}
+</style>
+<section id="paper" class="stack" hidden>
+  <div class="bar">
+    <div><div class="small muted">Full paper</div><b class="num" id="pprog"></b></div>
+    <button class="btn" id="homeBtn" type="button">Home</button>
+  </div>
+  <div class="chiprow" id="pchips" aria-label="Questions"></div>
+  <div class="card stack">
+    <div class="row" style="justify-content:space-between"><b id="pmeta"></b><span class="small muted" id="ptag"></span></div>
+    <div class="fig" id="pfig"></div>
+    <p class="qtext" id="ptext"></p>
+    <div class="opts" id="popts"></div>
+    <p id="pstatus" style="font-weight:700" hidden></p>
+  </div>
+  <button class="btn primary reveal" id="showBtn" type="button">Show the answer and an easy method<span class="ar" dir="rtl" lang="ar">أظهر الإجابة وطريقة الحل السهلة</span></button>
+  <div class="card stack" id="preveal" hidden>
+    <b id="pans"></b>
+    <div class="methods" id="pmethod"></div>
+  </div>
+  <div class="nav2">
+    <button class="btn" id="pprev" type="button">Back</button>
+    <button class="btn" id="pnext" type="button">Next</button>
+  </div>
+  <div class="row"><button class="btn" id="presetBtn" type="button">Clear my progress</button></div>
+</section>
+
 </main>
 <script>
 const F=(a,b)=>'<span class="fr"><span>'+a+'</span><span>'+b+'</span></span>';
+const M=s=>'<span dir="ltr">'+s+'</span>';
+const DARK='style="fill:#152238"';
+const FIG2='<svg viewBox="0 0 300 190" role="img" aria-label="A square floor with a row of orange square tiles at the top and a row of smaller green tiles below it"><rect x="10" y="10" width="170" height="170" fill="none" stroke="currentColor" stroke-width="1.5"/><g fill="#f47c20" stroke="currentColor"><rect x="10" y="10" width="34" height="34"/><rect x="44" y="10" width="34" height="34"/><rect x="146" y="10" width="34" height="34"/><rect x="205" y="16" width="34" height="34"/></g><g fill="#b5d321" stroke="currentColor"><rect x="10" y="44" width="28" height="23"/><rect x="38" y="44" width="28" height="23"/><rect x="152" y="44" width="28" height="23"/><rect x="205" y="96" width="30" height="24"/></g><g fill="currentColor"><circle cx="100" cy="27" r="2"/><circle cx="110" cy="27" r="2"/><circle cx="120" cy="27" r="2"/><circle cx="100" cy="56" r="2"/><circle cx="110" cy="56" r="2"/><circle cx="120" cy="56" r="2"/><circle cx="22" cy="95" r="2"/><circle cx="22" cy="108" r="2"/><circle cx="22" cy="121" r="2"/></g><text x="205" y="66" font-size="11">60 × 60 cm</text><text x="205" y="136" font-size="11">50 × 40 cm</text></svg>';
+const FIG4=(()=>{let s='<svg viewBox="0 0 300 84" role="img" aria-label="Number line from 4 to 7 with ten equal steps. An arrow points at the seventh mark after 4"><line x1="20" x2="280" y1="20" y2="20" stroke="currentColor" stroke-width="1.5"/>';for(let k=0;k<=10;k++){const x=20+k*26;s+='<line x1="'+x+'" x2="'+x+'" y1="13" y2="27" stroke="currentColor" stroke-width="1.5"/>';}
+return s+'<text x="20" y="46" text-anchor="middle" font-size="14">4</text><text x="280" y="46" text-anchor="middle" font-size="14">7</text><line x1="202" x2="202" y1="30" y2="56" stroke="currentColor" stroke-width="1.5"/><polygon points="197,54 207,54 202,63" fill="currentColor"/><text x="202" y="80" text-anchor="middle" font-size="15" font-weight="700">?</text></svg>';})();
+const FIG10='<svg viewBox="0 0 300 140" role="img" aria-label="Rectangle with a long side of 2a minus 1 centimetres and a short side of a plus 2 centimetres"><rect x="20" y="12" width="170" height="92" fill="var(--tri)" stroke="currentColor" stroke-width="1.5"/><text x="105" y="126" text-anchor="middle" font-size="14">(2a − 1) cm</text><text x="198" y="63" font-size="14">(a + 2) cm</text></svg>';
+const FIG15=(()=>{const sq=[[0,40],[40,20],[40,60],[80,0],[80,40],[80,80],[120,20],[120,60],[160,40]];return '<svg viewBox="-2 -2 204 124" role="img" aria-label="A rectangle five squares wide and three squares tall. Nine blue squares form a diamond-like pattern in the middle, leaving a yellow staircase-shaped region in each corner"><rect x="0" y="0" width="200" height="120" fill="var(--yel)" stroke="currentColor" stroke-width="1.5"/>'+sq.map(p=>'<rect x="'+p[0]+'" y="'+p[1]+'" width="40" height="40" fill="var(--tri)" stroke="currentColor"/>').join('')+'</svg>';})();
 const FIG17='<svg viewBox="-120 -90 240 210" role="img" aria-label="A blue triangle in the middle, a green square on each of its three sides, and a blue triangle on the outer side of each square"><g stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><g fill="var(--sq)"><polygon points="-30,0 30,0 30,60 -30,60"/><polygon points="30,0 0,-51.96 51.96,-81.96 81.96,-30"/><polygon points="-30,0 0,-51.96 -51.96,-81.96 -81.96,-30"/></g><g fill="var(--tri)"><polygon points="-30,0 30,0 0,-51.96"/><polygon points="-30,60 30,60 0,111.96"/><polygon points="51.96,-81.96 111.96,-81.96 81.96,-30"/><polygon points="-51.96,-81.96 -111.96,-81.96 -81.96,-30"/></g></g></svg>';
 const FIG21=(()=>{const d=[['James',32],['Ava',24],['Noah',28],['Zoe',36]];let s='<svg viewBox="0 0 320 222" role="img" aria-label="Bar chart of pages read after school: James 32, Ava 24, Noah 28, Zoe 36"><text x="175" y="12" text-anchor="middle" font-size="12" font-weight="700">Pages read after school</text>';
 for(let v=0;v<=40;v+=8){const y=184-v*4;s+='<line x1="40" x2="310" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="34" y="'+(y+4)+'" text-anchor="end" font-size="11">'+v+'</text>';}
 d.forEach((r,k)=>{const x=58+k*66,h=r[1]*4;s+='<rect x="'+x+'" y="'+(184-h)+'" width="44" height="'+h+'" fill="var(--mark)"/><text x="'+(x+22)+'" y="'+(178-h)+'" text-anchor="middle" font-size="11">'+r[1]+'</text><text x="'+(x+22)+'" y="200" text-anchor="middle" font-size="12">'+r[0]+'</text>';});
 return s+'<line x1="40" x2="310" y1="184" y2="184" stroke="currentColor"/><text x="175" y="218" text-anchor="middle" font-size="11">Student</text></svg>';})();
+const FIG26=(()=>{const col={K:'#f4a6c0',L:'#f2d53c',M:'#4aa3e0',N:'#9ccc3c'};
+const ball=(l,x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="11" fill="'+col[l]+'" stroke="currentColor"/><text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" font-size="11" font-weight="700" '+DARK+'>'+l+'</text>';
+const pan=(ls,c)=>{let s='<line x1="'+(c-26)+'" x2="'+(c+26)+'" y1="58" y2="58" stroke="currentColor" stroke-width="3"/>'+ball(ls[0],c-11,46)+ball(ls[1],c+11,46);if(ls[2])s+=ball(ls[2],c,27);return s;};
+const sc=(a,b,dx)=>'<g transform="translate('+dx+',0)"><line x1="32" x2="118" y1="62" y2="62" stroke="currentColor" stroke-width="2"/><line x1="75" x2="75" y1="62" y2="96" stroke="currentColor" stroke-width="3"/><rect x="55" y="96" width="40" height="6" fill="currentColor"/>'+pan(a,32)+pan(b,118)+'</g>';
+return '<svg viewBox="0 0 320 110" role="img" aria-label="Two balanced scales. First: K and L on the left, M and N on the right. Second: two L balls on the left, and K, M and N on the right">'+sc(['K','L'],['M','N'],0)+sc(['L','L'],['M','N','K'],170)+'</svg>';})();
+const nuts=(c,p)=>'🌰'.repeat(c)+' '+'🥜'.repeat(p);
 
-const QS=[
+const ALL=[
 {p:1,t:'Divisibility',q:'The code for a suitcase lock is a 3-digit number. It can be divided exactly by 4 and by 10. Which of these could be the code?',o:['130','250','570','640'],a:3,
- m:'A number divisible by both 4 and 10 is divisible by 20. Only 640 works: 640 ÷ 20 = 32.'},
+ m:'A number divisible by both 4 and 10 is divisible by 20. Only 640 works: 640 ÷ 20 = 32.',
+ ar:'العدد الذي يقبل القسمة على 4 وعلى 10 يقبل القسمة على 20. العدد الوحيد المناسب هو 640 لأن '+M('640 ÷ 20 = 32')+'.'},
+{p:2,t:'Tiling',f:FIG2,q:'A square floor is covered in stripes: a full row of orange square tiles (60 cm × 60 cm), then a full row of green tiles (50 cm wide and 40 cm tall), and so on in turn. No tile is cut and none overlap. What is the smallest possible number of green tiles?',o:['12','18','24','30'],a:1,
+ m:'The side of the floor must fit whole 60 cm tiles and whole 50 cm tiles, so the smallest side is the lowest common multiple of 60 and 50: 300 cm. Going down, an orange row is 60 cm and a green row is 40 cm, and 3 × 60 + 3 × 40 = 300. Each green row has 300 ÷ 50 = 6 tiles, so 3 × 6 = 18.',
+ ar:'طول ضلع الأرضية يجب أن يتكوّن من بلاطات كاملة عرضها 60 سم وبلاطات كاملة عرضها 50 سم، فأصغر طول هو المضاعف المشترك الأصغر للعددين 60 و50 وهو 300 سم. ارتفاع الصف البرتقالي 60 سم والصف الأخضر 40 سم: '+M('3 × 60 + 3 × 40 = 300')+'. في كل صف أخضر '+M('300 ÷ 50 = 6')+' بلاطات، إذن '+M('3 × 6 = 18')+'.'},
+{p:3,t:'Place value',q:'The number 5254873561 is written on a paper strip. Julian cuts the strip in two places to get three numbers, then adds them. What is the smallest sum he can get?',o:['8902','4573','5959','6688'],a:1,
+ m:'Ten digits in three pieces: the best split is one 4-digit number and two 3-digit numbers, because a 5-digit piece would be far too big. Try the 4-digit piece in each position: 5254 + 873 + 561 = 6688, then 525 + 4873 + 561 = 5959, then 525 + 487 + 3561 = 4573. The smallest is 4573.',
+ ar:'عشرة أرقام في ثلاث قطع: أفضل تقسيم هو عدد من 4 أرقام وعددان من 3 أرقام، لأن قطعة من 5 أرقام ستكون كبيرة جدًا. جرّب مكان العدد ذي الأربعة أرقام: '+M('5254 + 873 + 561 = 6688')+'، ثم '+M('525 + 4873 + 561 = 5959')+'، ثم '+M('525 + 487 + 3561 = 4573')+'. الأصغر هو 4573.'},
+{p:4,t:'Number line',f:FIG4,q:'The marks on this number line are equally spaced. Which number is at the arrow?',o:['5.9','6.1','6.3','6.5'],a:1,
+ m:'From 4 to 7 is 3, split into 10 equal steps, so each step is 0.3. The arrow is 3 steps before 7: 7 − 3 × 0.3 = 6.1.',
+ ar:'المسافة من 4 إلى 7 هي 3 وهي مقسّمة إلى 10 خطوات متساوية، فكل خطوة 0.3. السهم يقع قبل العدد 7 بثلاث خطوات: '+M('7 − 3 × 0.3 = 6.1')+'.'},
+{p:5,t:'Growth pattern',long:true,q:'An online game can start only when more than 80 gamers have joined. On Wednesday one gamer invites three new gamers, so there are 4 by the end of Wednesday. On each day after that, every gamer already in the group invites two new gamers. On which day does the group first have more than 80 gamers?',o:['Friday','Saturday','Sunday','Monday'],a:1,
+ m:'If everyone brings two more, the group becomes three times as big each day. Wednesday 4, Thursday 12, Friday 36, Saturday 108. Saturday is the first day above 80.',
+ ar:'كل لاعب يدعو لاعبَين جديدَين، فيصبح العدد ثلاثة أضعاف كل يوم. الأربعاء 4، الخميس 12، الجمعة 36، السبت 108. السبت هو أول يوم يتجاوز فيه العدد 80.'},
+{p:6,t:'Word problem',q:'A gardener waters 8 plants on a normal day and 14 plants on a busy day. In 10 days she watered 104 plants. How many of those days were busy?',o:['2','3','4','6'],a:2,
+ m:'Pretend all 10 days were normal: 10 × 8 = 80 plants. That is 24 short of 104. Each busy day adds 14 − 8 = 6 extra plants, so 24 ÷ 6 = 4 busy days.',
+ ar:'افترض أن الأيام العشرة كلها عادية: '+M('10 × 8 = 80')+' نبتة. ينقصنا '+M('104 − 80 = 24')+'. كل يوم مزدحم يضيف '+M('14 − 8 = 6')+' نبتات، إذن '+M('24 ÷ 6 = 4')+' أيام مزدحمة.'},
 {p:7,t:'Fractions',q:'Bob has a strip of fabric '+F(13,4)+' cm long. He cuts '+F(1,2)+' cm off one end and '+F(3,8)+' cm off the other end. He divides what is left into 19 equal parts. How long is each part?',o:[F(1,3)+' cm',F(1,6)+' cm',F(1,7)+' cm',F(1,8)+' cm'],a:3,
- m:'Change everything to eighths: '+F(26,8)+' − '+F(4,8)+' − '+F(3,8)+' = '+F(19,8)+'. Dividing by 19 gives '+F(1,8)+' cm.'},
+ m:'Change everything to eighths: '+F(26,8)+' − '+F(4,8)+' − '+F(3,8)+' = '+F(19,8)+'. Dividing by 19 gives '+F(1,8)+' cm.',
+ ar:'حوّل كل الكسور إلى أثمان: '+M(F(26,8)+' − '+F(4,8)+' − '+F(3,8)+' = '+F(19,8))+'. ثم اقسم على 19 فيكون طول كل جزء '+M(F(1,8))+' سم.'},
+{p:8,t:'Decimals',q:'A shop sells chocolate for €1.70, ice cream for €1.18, biscuits for €1.85 and chips for €1.09. What is the difference in price between the most expensive item and the cheapest one?',o:['0.82','0.76','0.15','0.09'],a:1,
+ m:'Most expensive: biscuits at 1.85. Cheapest: chips at 1.09, not 1.18 (compare the tenths first). 1.85 − 1.09 = 0.76.',
+ ar:'الأغلى هو البسكويت بسعر 1.85 والأرخص هو الشيبس بسعر 1.09 وليس 1.18 (قارن الأعشار أولًا). '+M('1.85 − 1.09 = 0.76')+'.'},
+{p:9,t:'Fractions',q:'The fraction '+F('A',15)+' is greater than 5 and less than 6. Which of these could A be?',o:['73','74','75','76'],a:3,
+ m:'Multiply the limits by 15: 5 × 15 = 75 and 6 × 15 = 90. A must be more than 75 and less than 90, so 75 itself does not work. Only 76 fits.',
+ ar:'اضرب الحدّين في 15: '+M('5 × 15 = 75')+' و '+M('6 × 15 = 90')+'. يجب أن يكون '+M('A')+' أكبر من 75 وأصغر من 90، والعدد 75 نفسه لا يصلح. إذن الجواب 76.'},
+{p:10,t:'Algebra',f:FIG10,q:'A rectangle has sides (2a − 1) cm and (a + 2) cm. Which expression gives its perimeter?',o:['6a + 3','4a − 2','6a + 2','2a − 6'],a:2,
+ m:'Add the two different sides first: (2a − 1) + (a + 2) = 3a + 1. The perimeter is twice that: 6a + 2.',
+ ar:'اجمع الضلعين المختلفين أولًا: '+M('(2a − 1) + (a + 2) = 3a + 1')+'. المحيط ضعف ذلك: '+M('2 × (3a + 1) = 6a + 2')+'.'},
+{p:11,t:'Calendar',q:'Kelly sees her doctor on 16 December, which is a Wednesday. The doctor wants to see her again on the first Tuesday of the next year. What is the date of that appointment?',o:['1 January','3 January','5 January','7 January'],a:2,
+ m:'Jump a week at a time: 16, 23 and 30 December are all Wednesdays. So 31 December is a Thursday, 1 January is a Friday, and the first Tuesday is 5 January.',
+ ar:'اقفز أسبوعًا أسبوعًا: 16 و23 و30 ديسمبر كلها أيام أربعاء. إذن 31 ديسمبر خميس و1 يناير جمعة، وأول ثلاثاء هو 5 يناير.'},
 {p:12,t:'Sequences',q:'In an arithmetic sequence, the 2nd term is 53 and the 4th term is 65. What is the 1st term?',o:['45','46','47','48'],a:2,
- m:'From the 2nd term to the 4th is two steps, and 65 − 53 = 12, so one step is 6. The 1st term is 53 − 6 = 47.'},
+ m:'From the 2nd term to the 4th is two steps, and 65 − 53 = 12, so one step is 6. The 1st term is 53 − 6 = 47.',
+ ar:'من الحد الثاني إلى الحد الرابع خطوتان، و '+M('65 − 53 = 12')+'، فالخطوة الواحدة 6. الحد الأول '+M('53 − 6 = 47')+'.'},
+{p:13,t:'Divisors',q:'A 3-digit number has exactly 9 positive divisors. Which of these could it be?',o:['144','150','196','294'],a:2,
+ m:'A number with an odd number of divisors is a perfect square, so only 144 and 196 are possible. 196 = 2² × 7² has (2 + 1) × (2 + 1) = 9 divisors. 144 = 2⁴ × 3² has 5 × 3 = 15.',
+ ar:'العدد الذي له عدد فردي من القواسم هو مربع كامل، فالاحتمالان هما 144 و196 فقط. '+M('196 = 2² × 7²')+' وعدد قواسمه '+M('(2 + 1) × (2 + 1) = 9')+'. أما '+M('144 = 2⁴ × 3²')+' فله '+M('5 × 3 = 15')+' قاسمًا.'},
+{p:14,t:'Units',long:true,q:'Michelangelo’s statue of Moses is 235 cm tall. Four visitors estimate its height. Whose estimate is closest? (1 shaku ≈ 30.3 cm, 1 inch = 2.54 cm, 1 foot = 30.48 cm)',o:['Kei: about 7.8 shaku','Alex: about 100 inches','Mira: about 2.4 metres','Liam: about 8 feet'],a:0,
+ m:'Change every estimate to centimetres. Kei: 7.8 × 30.3 ≈ 236. Alex: 100 × 2.54 = 254. Mira: 240. Liam: 8 × 30.48 ≈ 244. Kei is only about 1 cm away from 235.',
+ ar:'حوّل كل تقدير إلى سنتيمترات. كي: '+M('7.8 × 30.3 ≈ 236')+'. أليكس: '+M('100 × 2.54 = 254')+'. ميرا: 240. ليام: '+M('8 × 30.48 ≈ 244')+'. تقدير كي يبعد نحو 1 سم فقط عن 235.'},
+{p:15,t:'Perimeter',f:FIG15,q:'A rectangle is split into nine equal blue squares and four identical yellow regions, as shown. One blue square has an area of 9 cm². What is the total perimeter of the four yellow regions?',o:['60 cm','72 cm','84 cm','96 cm'],a:1,
+ m:'Each square has side 3 cm. A yellow region is a staircase shape, and a staircase has the same perimeter as the rectangle around it. That rectangle is 6 cm by 3 cm: 2 × (6 + 3) = 18 cm. Four regions: 4 × 18 = 72 cm.',
+ ar:'طول ضلع كل مربع 3 سم. المنطقة الصفراء على شكل دَرَج، ومحيط الدرج يساوي محيط المستطيل المحيط به. أبعاد هذا المستطيل 6 سم و3 سم: '+M('2 × (6 + 3) = 18')+' سم. للمناطق الأربع: '+M('4 × 18 = 72')+' سم.'},
+{p:16,t:'Cube',q:'A cube has a surface area of 150 cm². How long is one edge?',o:['3 cm','4 cm','5 cm','6 cm'],a:2,
+ m:'A cube has 6 equal faces: 150 ÷ 6 = 25 cm² for each face. A square with area 25 has side 5 cm.',
+ ar:'للمكعب 6 أوجه متساوية: '+M('150 ÷ 6 = 25')+' سم² لكل وجه. المربع الذي مساحته 25 طول ضلعه 5 سم.'},
 {p:17,t:'Perimeter',f:FIG17,q:'Each blue triangle is equilateral and has a perimeter of 18 cm. Each green shape is a square. What is the perimeter of the whole figure?',o:['54 cm','60 cm','66 cm','72 cm'],a:3,
- m:'Each triangle side is 18 ÷ 3 = 6 cm, and every edge in the figure is 6 cm. Walk around the outside: each square shows 2 edges and each outer triangle shows 2 edges. That is 12 edges, and 12 × 6 = 72 cm. The middle triangle is not on the outside at all.'},
+ m:'Each triangle side is 18 ÷ 3 = 6 cm, and every edge in the figure is 6 cm. Walk around the outside: each square shows 2 edges and each outer triangle shows 2 edges. That is 12 edges, and 12 × 6 = 72 cm. The middle triangle is not on the outside at all.',
+ ar:'طول ضلع المثلث '+M('18 ÷ 3 = 6')+' سم، وكل الأضلاع في الشكل طولها 6 سم. دُر حول الشكل من الخارج: كل مربع يظهر منه ضلعان وكل مثلث خارجي يظهر منه ضلعان، فالمجموع 12 ضلعًا: '+M('12 × 6 = 72')+' سم. المثلث الأوسط ليس على الحافة الخارجية.'},
+{p:18,t:'Volume',q:'Three faces of a rectangular box that meet at one corner have areas 20 cm², 24 cm² and 30 cm². What is the volume of the box?',o:['90 cm³','100 cm³','120 cm³','150 cm³'],a:2,
+ m:'Look for three edge lengths whose products in pairs give the areas. 4, 5 and 6 work: 4 × 5 = 20, 4 × 6 = 24 and 5 × 6 = 30. Volume = 4 × 5 × 6 = 120 cm³.',
+ ar:'ابحث عن ثلاثة أطوال حاصل ضرب كل اثنين منها يعطي إحدى المساحات. الأعداد 4 و5 و6 مناسبة: '+M('4 × 5 = 20')+' و '+M('4 × 6 = 24')+' و '+M('5 × 6 = 30')+'. الحجم '+M('4 × 5 × 6 = 120')+' سم³.'},
+{p:19,t:'Range',q:'Here is a data set: 12, 9, 17, 20, A, 15. Its range (largest value minus smallest value) is 13. What is the sum of the largest and smallest possible values of A?',o:['29','28','27','26'],a:0,
+ m:'Without A the range is 20 − 9 = 11, so A must be the new largest or the new smallest value. Largest: 9 + 13 = 22. Smallest: 20 − 13 = 7. Sum: 22 + 7 = 29.',
+ ar:'بدون '+M('A')+' المدى '+M('20 − 9 = 11')+'، إذن '+M('A')+' يجب أن يكون أكبر قيمة أو أصغر قيمة. إذا كان الأكبر: '+M('9 + 13 = 22')+'. إذا كان الأصغر: '+M('20 − 13 = 7')+'. المجموع '+M('22 + 7 = 29')+'.'},
+{p:20,t:'Average',q:'Ally got 50, 55 and 70 likes on three posts, and 70 and 80 likes on two stories. What is the average number of likes across all five?',o:['64','65','66','67'],a:1,
+ m:'Add all five: 50 + 55 + 70 + 70 + 80 = 325. Divide by 5: 325 ÷ 5 = 65.',
+ ar:'اجمع القيم الخمس: '+M('50 + 55 + 70 + 70 + 80 = 325')+'. اقسم على 5: '+M('325 ÷ 5 = 65')+'.'},
 {p:21,t:'Charts',f:FIG21,long:true,q:'The bar chart shows how many pages four students read after school. Which question can you answer using only this chart?',o:['How many minutes did Zoe read each day?','How many more pages did Zoe read than Ava?','What kind of book does James like best?','How many pages did the whole class read last month?'],a:1,
- m:'The chart only shows pages for these four students. Zoe read 36 and Ava read 24, so you can answer B: 12 more pages. Minutes, book types and the whole class are not on the chart.'},
+ m:'The chart only shows pages for these four students. Zoe read 36 and Ava read 24, so you can answer B: 12 more pages. Minutes, book types and the whole class are not on the chart.',
+ ar:'الرسم يعرض عدد الصفحات لهؤلاء الطلاب الأربعة فقط. زوي قرأت 36 وآفا قرأت 24، فيمكن الإجابة عن السؤال '+M('B')+': '+M('36 − 24 = 12')+' صفحة. الدقائق ونوع الكتب وصفحات الصف كله غير موجودة في الرسم.'},
+{p:22,t:'Probability',q:'Rob picks his shirt number at random from the prime numbers between 1 and 45. Each one is equally likely. What is the probability that he picks 19?',o:[F(1,13),F(1,14),F(1,15),F(1,12)],a:1,
+ m:'List the primes up to 45: 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43. That is 14 numbers (1 is not prime). One of them is 19, so the probability is '+F(1,14)+'.',
+ ar:'اكتب الأعداد الأولية حتى 45: '+M('2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43')+'. عددها 14 (العدد 1 ليس أوليًا). واحد منها هو 19، فالاحتمال '+M(F(1,14))+'.'},
+{p:23,t:'Logic',long:true,q:'Seven friends, Alice, Danila, Edwin, Harry, Ingrid, Noah and Yuri, play a passing game. A player must pass the ball to the friend whose name starts with the last letter of the passer’s own name. For example, Alice ends in e, so she passes to Edwin. Yuri starts. Who receives the 5th pass?',o:['Danila','Edwin','Noah','Ingrid'],a:2,
+ m:'Follow the chain one pass at a time: Yuri → Ingrid → Danila → Alice → Edwin → Noah. The 5th arrow ends at Noah. Count passes, not people.',
+ ar:'تتبّع التمريرات واحدة واحدة: '+M('Yuri → Ingrid → Danila → Alice → Edwin → Noah')+'. التمريرة الخامسة تصل إلى نوح. عُدّ التمريرات وليس اللاعبين.'},
 {p:24,t:'Probability',q:'Two fair dice are rolled, one yellow and one blue. What is the probability that the yellow die shows a number less than 4 and the blue die shows a number greater than 4?',o:[F(1,6),F(1,5),F(1,4),F(1,3)],a:0,
- m:'Yellow less than 4 means 1, 2 or 3: '+F(3,6)+'. Blue greater than 4 means 5 or 6: '+F(2,6)+'. Multiply: '+F(3,6)+' × '+F(2,6)+' = '+F(6,36)+' = '+F(1,6)+'.'},
+ m:'Yellow less than 4 means 1, 2 or 3: '+F(3,6)+'. Blue greater than 4 means 5 or 6: '+F(2,6)+'. Multiply: '+F(3,6)+' × '+F(2,6)+' = '+F(6,36)+' = '+F(1,6)+'.',
+ ar:'الأصفر أقل من 4 يعني 1 أو 2 أو 3: '+M(F(3,6))+'. الأزرق أكبر من 4 يعني 5 أو 6: '+M(F(2,6))+'. اضرب: '+M(F(3,6)+' × '+F(2,6)+' = '+F(6,36)+' = '+F(1,6))+'.'},
+{p:25,t:'Negative numbers',q:'Six cards show the numbers −2, 3, 1, 4, −5 and 7. What is the smallest number of cards you must remove so that the numbers left add up to more than 14?',o:['1','2','3','4'],a:1,
+ m:'All six add up to 8. Removing a negative card makes the total bigger. Remove −5 and the total is 13, still not enough. Remove −2 as well and it is 15, which is more than 14. So 2 cards.',
+ ar:'مجموع البطاقات الست هو 8. إزالة بطاقة سالبة تزيد المجموع. إذا أزلنا '+M('−5')+' يصبح المجموع 13 وهذا لا يكفي. إذا أزلنا '+M('−2')+' أيضًا يصبح 15 وهو أكبر من 14. إذن بطاقتان.'},
+{p:26,t:'Balance',f:FIG26,q:'Four balls K, L, M and N weigh 20 g, 30 g, 30 g and 40 g in some order. Both scales shown are balanced. Which two balls weigh 30 g?',o:['K and L','M and N','K and N','L and M'],a:1,
+ m:'All four weigh 120 g together. The first scale says K + L = M + N, so each side is 60 g. The second says L + L = K + M + N = K + 60. Try L = 40 and K = 20: 80 = 20 + 60, which works. So M and N are the two 30 g balls.',
+ ar:'وزن الكرات الأربع معًا 120 غ. الميزان الأول: '+M('K + L = M + N')+' فكل كفّة 60 غ. الميزان الثاني: '+M('L + L = K + M + N = K + 60')+'. جرّب '+M('L = 40')+' و '+M('K = 20')+': '+M('80 = 20 + 60')+' وهذا صحيح. إذن '+M('M')+' و '+M('N')+' هما الكرتان اللتان وزن كل منهما 30 غ.'},
+{p:27,t:'Number systems',long:true,q:'An ancient tribe wrote numbers with peanuts and chestnuts. A peanut 🥜 stands for 1 and a chestnut 🌰 stands for 4. How did they write 23?',o:[nuts(5,3),nuts(4,3),nuts(3,2),nuts(6,1)],a:0,
+ m:'Count each option: chestnuts × 4 plus peanuts. A is 5 × 4 + 3 = 23. The others: B is 19, C is 14, D is 25.',
+ ar:'احسب قيمة كل خيار: عدد الكستناء × 4 ثم أضف الفول السوداني. الخيار '+M('A')+': '+M('5 × 4 + 3 = 23')+'. الخيارات الأخرى: '+M('B')+' يساوي 19 و '+M('C')+' يساوي 14 و '+M('D')+' يساوي 25.'},
 {p:28,t:'Age reasoning',q:'Anna’s age plus her father’s age is 50. Her father’s age plus her grandfather’s age is 120. How old was her grandfather when Anna was born?',o:['60','70','80','90'],a:1,
- m:'The question asks for the gap between grandfather and Anna. The father is in both sums, so subtract them and he cancels: 120 − 50 = 70. You never need anyone’s actual age.'},
+ m:'The question asks for the gap between grandfather and Anna. The father is in both sums, so subtract them and he cancels: 120 − 50 = 70. You never need anyone’s actual age.',
+ ar:'السؤال يطلب الفرق بين عمر الجد وعمر آنا. الأب موجود في المجموعين، فاطرحهما ليختفي عمر الأب: '+M('120 − 50 = 70')+'. لا تحتاج إلى معرفة عمر أي شخص.'},
+{p:29,t:'Age reasoning',q:'Clara’s age plus her father’s age is 55. Her father’s age plus her grandfather’s age is 115. How old was her grandfather when Clara was born?',o:['55','60','65','70'],a:1,
+ m:'Same idea as the Anna question: the father is in both sums, so subtract and he cancels. 115 − 55 = 60.',
+ ar:'نفس فكرة سؤال آنا: الأب موجود في المجموعين، فاطرح ليختفي عمره. '+M('115 − 55 = 60')+'.'},
 {p:30,t:'Logic',long:true,q:'A basket holds 40 oranges and 40 bananas. Tom takes 40 fruits and Jerry gets the rest. Which statement is always true?',o:['Tom has the same number of oranges as bananas.','Tom has as many bananas as Jerry has oranges.','Tom has at least one orange.','Tom has as many bananas as Jerry has bananas.'],a:1,
- m:'Say Tom takes some number of bananas. The rest of his 40 fruits are oranges, so the oranges left for Jerry match Tom’s bananas exactly. Test it: Tom takes 10 bananas and 30 oranges, Jerry gets 10 oranges. A, C and D fail if Tom takes 40 bananas.'}
+ m:'Say Tom takes some number of bananas. The rest of his 40 fruits are oranges, so the oranges left for Jerry match Tom’s bananas exactly. Test it: Tom takes 10 bananas and 30 oranges, Jerry gets 10 oranges. A, C and D fail if Tom takes 40 bananas.',
+ ar:'افترض أن توم أخذ عددًا من الموز. باقي فواكهه الأربعين برتقال، فالبرتقال الذي يبقى لجيري يساوي تمامًا عدد موز توم. مثال: توم يأخذ 10 موزات و30 برتقالة، فيبقى لجيري 10 برتقالات. الخيارات '+M('A')+' و '+M('C')+' و '+M('D')+' تفشل إذا أخذ توم 40 موزة.'}
 ];
-const BONUS={q:'Clara’s age plus her father’s age is 55. Her father’s age plus her grandfather’s age is 115. How old was her grandfather when Clara was born?',o:['55','60','65','70'],a:1,
- m:'Same idea as the Anna question: subtract the sums and the father cancels. 115 − 55 = 60.'};
+const QS=[1,7,12,17,21,24,28,30].map(p=>ALL[p-1]);
+const BONUS=ALL[28];
 const TAGS=[['wording','Wording','I misread the question or answered a different one.'],['setup','Setup','I picked the wrong method or did not know how to start.'],['calc','Calculation','My method was fine. I slipped in the working.'],['time','Time','I did not get to it or ran out of time.']];
 const SOLVE=16*60000,REVIEW=9*60000,N=QS.length,L='ABCD';
 const $=s=>document.querySelector(s);
 const fmt=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const methods=q=>'<p class="method">'+q.m+'</p><p class="method ar" dir="rtl" lang="ar">'+q.ar+'</p>';
 let S,phase='start',t0=0,last=0,used=0,rT0=0,armed=false,picks=[],ri=0;
 function reset(){S={i:0,ans:Array(N).fill(null),mark:Array(N).fill(false),time:Array(N).fill(0),nudged:Array(N).fill(false),tags:{},bonus:null};}
 function view(id){document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==id);window.scrollTo(0,0);}
@@ -252,7 +385,7 @@ function optsHTML(q,sel,lock,reveal){return q.o.map((o,k)=>'<button type="button
 const isRight=i=>S.ans[i]===QS[i].a;
 const score=()=>QS.filter((q,i)=>isRight(i)).length;
 
-/* solve */
+/* sprint: solve */
 function chips(){$('#chips').innerHTML=QS.map((q,i)=>'<button type="button" class="chip'+(S.ans[i]!==null?' done':'')+(S.mark[i]?' marked':'')+(i===S.i?' cur':'')+'" data-i="'+i+'" aria-label="Question '+(i+1)+(S.mark[i]?', marked':'')+'">'+(i+1)+'</button>').join('');}
 function showQ(){const q=QS[S.i];$('#qmeta').textContent='Question '+(S.i+1)+' of '+N;$('#qtag').textContent='Paper Q'+q.p+' · '+q.t;$('#qfig').innerHTML=q.f||'';$('#qfig').hidden=!q.f;$('#qtext').innerHTML=q.q;
  $('#opts').className='opts'+(q.long?' long':'');$('#opts').innerHTML=optsHTML(q,S.ans[S.i],false,false);
@@ -271,7 +404,7 @@ function finish(){used=Math.min(SOLVE,Date.now()-t0);phase='score';armed=false;$
  view('score');}
 function pill(i){return S.ans[i]===null?'<span class="pill sk">Skipped</span>':isRight(i)?'<span class="pill ok">Correct</span>':'<span class="pill no">Wrong</span>';}
 
-/* review */
+/* sprint: review */
 function pick(){const idx=QS.map((q,i)=>i);const wrong=idx.filter(i=>S.ans[i]!==null&&!isRight(i)),skip=idx.filter(i=>S.ans[i]===null);
  const r=wrong.concat(skip).slice(0,2).map(i=>({i,kind:'miss'}));
  idx.filter(isRight).sort((a,b)=>S.time[b]-S.time[a]).forEach(i=>{if(r.length<2)r.push({i,kind:'slow'});});return r;}
@@ -287,18 +420,18 @@ function showR(){const p=picks[ri],q=QS[p.i];$('#rcount').textContent=(ri+1)+' o
   $('#rtags').innerHTML='<button class="btn" type="button" data-t="show"><b>Show the method</b>See if there is a faster way.</button>';}
  window.scrollTo(0,0);}
 $('#rtags').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=picks[ri],q=QS[p.i];if(b.dataset.t!=='show')S.tags[p.i]=b.dataset.t;
- $('#ropts').innerHTML=optsHTML(q,S.ans[p.i],true,true);$('#rans').textContent='Answer: '+L[q.a];$('#rmethod').innerHTML=q.m;$('#rask').hidden=true;$('#rreveal').hidden=false;
+ $('#ropts').innerHTML=optsHTML(q,S.ans[p.i],true,true);$('#rans').textContent='Answer: '+L[q.a];$('#rmethod').innerHTML=methods(q);$('#rask').hidden=true;$('#rreveal').hidden=false;
  $('#rnext').hidden=false;$('#rnext').textContent=ri<picks.length-1?'Next question':'Go to the bonus question';};
 $('#rnext').onclick=()=>{if(ri<picks.length-1){ri++;showR();}else startBonus();};
 
-/* bonus */
-function startBonus(){phase='bonus';$('#btext').textContent=BONUS.q;$('#bopts').innerHTML=optsHTML(BONUS,null,false,false);$('#bstatus').textContent='';$('#bask').hidden=true;$('#breveal').hidden=true;$('#bnext').hidden=true;view('bonus');}
+/* sprint: bonus */
+function startBonus(){phase='bonus';$('#btext').innerHTML=BONUS.q;$('#bopts').innerHTML=optsHTML(BONUS,null,false,false);$('#bstatus').textContent='';$('#bask').hidden=true;$('#breveal').hidden=true;$('#bnext').hidden=true;view('bonus');}
 $('#bopts').onclick=e=>{const b=e.target.closest('.opt');if(!b||S.bonus)return;const k=+b.dataset.k,ok=k===BONUS.a;S.bonus={ok,shortcut:null};
  $('#bopts').innerHTML=optsHTML(BONUS,k,true,true);$('#bstatus').textContent=ok?'Correct.':'Not this time. The answer is '+L[BONUS.a]+'.';$('#bstatus').style.color=ok?'var(--good)':'var(--bad)';$('#bask').hidden=false;};
-$('#btags').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.bonus.shortcut=b.dataset.s==='1';$('#bask').hidden=true;$('#bmethod').textContent=BONUS.m;$('#breveal').hidden=false;$('#bnext').hidden=false;};
+$('#btags').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.bonus.shortcut=b.dataset.s==='1';$('#bask').hidden=true;$('#bmethod').innerHTML=methods(BONUS);$('#breveal').hidden=false;$('#bnext').hidden=false;};
 $('#bnext').onclick=summary;
 
-/* summary */
+/* sprint: summary */
 function advice(){const c={};Object.values(S.tags).forEach(t=>c[t]=(c[t]||0)+1);const a=[];
  if(c.wording)a.push('Wording: read the last line of each question twice and underline what it asks for before starting.');
  if(c.setup)a.push('Setup: before calculating, say the plan in one sentence. Practise more questions where the method is the hard part.');
@@ -308,7 +441,7 @@ function advice(){const c={};Object.values(S.tags).forEach(t=>c[t]=(c[t]||0)+1);
  if(b&&b.ok&&b.shortcut)a.push('Bonus: the subtract-the-sums shortcut has stuck.');
  else if(b&&b.ok)a.push('Bonus: right answer, but without the shortcut. Try one more two-sum age question and look for what cancels.');
  else if(b)a.push('Bonus: the age shortcut has not stuck yet. Redo the Anna and Clara questions side by side.');
- if(!Object.keys(c).length)a.push('No mistakes to sort this time. Next session, swap in harder ones from the paper: Q2, 3, 13, 15, 19 and 26.');
+ if(!Object.keys(c).length)a.push('No mistakes to sort this time. Try the harder ones in the full paper: Q2, 3, 13, 15, 19 and 26.');
  return a;}
 function tagName(t){const x=TAGS.find(y=>y[0]===t);return x?x[1]:'';}
 function summaryText(){let s='Olympiad Practice Sprint\nScore: '+score()+'/'+N+' in '+fmt(used)+'\n';
@@ -317,11 +450,36 @@ function summaryText(){let s='Olympiad Practice Sprint\nScore: '+score()+'/'+N+'
  return s+'Practise next:\n'+advice().map(x=>'- '+x).join('\n');}
 function summary(){phase='summary';$('#sumBig').textContent=score()+' / '+N;$('#sumSub').textContent='in '+fmt(used)+(S.bonus?' · bonus '+(S.bonus.ok?'correct':'wrong'):'');
  $('#sumNext').innerHTML=advice().map(x=>'<li>'+x+'</li>').join('');
- $('#sumList').innerHTML=QS.map((q,i)=>'<details><summary><span>Paper Q'+q.p+' · '+q.t+(S.tags[i]?' <span class="muted small">('+tagName(S.tags[i])+')</span>':'')+'</span><span class="num muted small">'+fmt(S.time[i])+'</span>'+pill(i)+'</summary><p><b>Answer: '+L[q.a]+'</b>'+(S.ans[i]!==null&&!isRight(i)?' <span class="muted">(chose '+L[S.ans[i]]+')</span>':'')+'</p><p class="method">'+q.m+'</p></details>').join('');
+ $('#sumList').innerHTML=QS.map((q,i)=>'<details><summary><span>Paper Q'+q.p+' · '+q.t+(S.tags[i]?' <span class="muted small">('+tagName(S.tags[i])+')</span>':'')+'</span><span class="num muted small">'+fmt(S.time[i])+'</span>'+pill(i)+'</summary><p><b>Answer: '+L[q.a]+'</b>'+(S.ans[i]!==null&&!isRight(i)?' <span class="muted">(chose '+L[S.ans[i]]+')</span>':'')+'</p><div class="methods" style="margin-top:8px">'+methods(q)+'</div></details>').join('');
  $('#copyBox').hidden=true;$('#copyLabel').hidden=true;$('#copyBtn').textContent='Copy summary';view('summary');}
 $('#copyBtn').onclick=()=>{const t=summaryText();const fail=()=>{$('#copyBox').value=t;$('#copyBox').hidden=false;$('#copyLabel').hidden=false;};
  try{navigator.clipboard.writeText(t).then(()=>{$('#copyBtn').textContent='Copied';},fail);}catch(e){fail();}};
 $('#againBtn').onclick=()=>{phase='start';view('start');};
+
+/* full paper */
+const PK='sprint.paper.v1',PN=ALL.length;let P,parmed=false;
+function freshP(){return {i:0,ans:Array(PN).fill(null),shown:Array(PN).fill(false)};}
+function loadP(){P=freshP();try{const d=JSON.parse(localStorage.getItem(PK));if(d&&Array.isArray(d.ans)&&d.ans.length===PN&&Array.isArray(d.shown)&&d.shown.length===PN){P={i:Math.max(0,Math.min(PN-1,d.i|0)),ans:d.ans,shown:d.shown};}}catch(e){}}
+function saveP(){try{localStorage.setItem(PK,JSON.stringify(P));}catch(e){}}
+function pchips(){const box=$('#pchips');box.innerHTML=ALL.map((q,i)=>{const c=P.shown[i]?(P.ans[i]===null?' seen':P.ans[i]===q.a?' ok':' no'):(P.ans[i]!==null?' done':'');return '<button type="button" class="chip'+c+(i===P.i?' cur':'')+'" data-i="'+i+'" aria-label="Question '+(i+1)+'">'+(i+1)+'</button>';}).join('');
+ const cur=box.querySelector('.cur');if(cur)box.scrollLeft=cur.offsetLeft-box.clientWidth/2+cur.offsetWidth/2;
+ const done=P.ans.filter(a=>a!==null).length,ok=ALL.filter((q,i)=>P.shown[i]&&P.ans[i]===q.a).length,chk=ALL.filter((q,i)=>P.shown[i]&&P.ans[i]!==null).length;
+ $('#pprog').textContent=done+' of '+PN+' answered'+(chk?' · '+ok+' of '+chk+' correct':'');}
+function showP(){const i=P.i,q=ALL[i],sh=P.shown[i];$('#pmeta').textContent='Question '+q.p+' of '+PN;$('#ptag').textContent=q.t;$('#pfig').innerHTML=q.f||'';$('#pfig').hidden=!q.f;$('#ptext').innerHTML=q.q;
+ $('#popts').className='opts'+(q.long?' long':'');$('#popts').innerHTML=optsHTML(q,P.ans[i],sh,sh);
+ const st=$('#pstatus');st.hidden=!sh;
+ if(sh){if(P.ans[i]===null){st.textContent='You did not choose an answer.';st.style.color='var(--muted)';}else if(P.ans[i]===q.a){st.textContent='Correct.';st.style.color='var(--good)';}else{st.textContent='You chose '+L[P.ans[i]]+'. That is not the answer.';st.style.color='var(--bad)';}
+  $('#pans').textContent='Answer: '+L[q.a];$('#pmethod').innerHTML=methods(q);}
+ $('#showBtn').hidden=sh;$('#preveal').hidden=!sh;$('#pprev').disabled=i===0;$('#pnext').disabled=i===PN-1;pchips();}
+function pgo(n){P.i=Math.max(0,Math.min(PN-1,n));saveP();showP();window.scrollTo(0,0);}
+$('#paperBtn').onclick=()=>{loadP();phase='paper';view('paper');showP();};
+$('#popts').onclick=e=>{const b=e.target.closest('.opt');if(!b||P.shown[P.i])return;const k=+b.dataset.k;P.ans[P.i]=P.ans[P.i]===k?null:k;saveP();showP();};
+$('#showBtn').onclick=()=>{P.shown[P.i]=true;saveP();showP();};
+$('#pchips').onclick=e=>{const b=e.target.closest('.chip');if(b)pgo(+b.dataset.i);};
+$('#pprev').onclick=()=>pgo(P.i-1);
+$('#pnext').onclick=()=>pgo(P.i+1);
+$('#homeBtn').onclick=()=>{phase='start';view('start');};
+$('#presetBtn').onclick=()=>{if(!parmed){parmed=true;$('#presetBtn').textContent='Tap again to clear all 30';setTimeout(()=>{parmed=false;$('#presetBtn').textContent='Clear my progress';},4000);}else{parmed=false;$('#presetBtn').textContent='Clear my progress';P=freshP();saveP();showP();window.scrollTo(0,0);}};
 
 setInterval(()=>{const now=Date.now();
  if(phase==='solve'){S.time[S.i]+=now-last;last=now;const left=SOLVE-(now-t0);const c=$('#clock');c.textContent=fmt(left);c.classList.toggle('low',left<120000);

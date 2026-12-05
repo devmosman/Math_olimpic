@@ -6,6 +6,8 @@ A timed 25-minute maths practice session for Grades 5-6, installable as a PWA.
 - **9 minutes:** review two questions and sort each mistake into wording, setup, calculation or time.
 - **Bonus:** one extra question with no hints, then a summary you can copy.
 
+It also has the **full paper**: all 30 questions at your own pace, with the answer and an easy method for each one in English and Arabic. Full-paper progress is saved on the device.
+
 ## Use it
 
 Live site: https://devmosman.github.io/Math_olimpic/
@@ -21,6 +23,6 @@ Open the link on a phone and choose **Add to Home Screen** to install it. It wor
 | `sw.js` | Service worker for offline use |
 | `icons/` | App icons |
 
-To add or change questions, edit the `QS` list near the bottom of `index.html`, then raise the `CACHE` name in `sw.js`.
+To add or change questions, edit the `ALL` list near the bottom of `index.html`, then raise the `CACHE` name in `sw.js`.
 
-Nothing is stored between sessions; copy the summary before closing.
+Sprint results are not stored; copy the summary before closing.
