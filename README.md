@@ -8,6 +8,8 @@ A timed 25-minute maths practice session for Grades 5-6, installable as a PWA.
 
 It also has the **full paper**: all 30 questions at your own pace, with the answer and an easy method for each one in English and Arabic. Full-paper progress is saved on the device.
 
+Every solution also has a **step player** (Back / Play / Next): a drawing that builds up one step at a time, with a caption in English and Arabic.
+
 ## Use it
 
 Live site: https://devmosman.github.io/Math_olimpic/

@@ -110,6 +110,19 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outli
 .method{border-left:6px solid var(--good);padding:4px 0 4px 14px}
 .method.ar{border-left:0;border-right:6px solid var(--good);padding:4px 14px 4px 0}
 .methods{display:flex;flex-direction:column;gap:12px}
+.player{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.pl-head{display:flex;justify-content:space-between;align-items:baseline}
+.stage svg{max-width:440px}
+.nav3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.nav3 .btn{padding:6px 8px;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25}
+.nav3 .btn span{font-family:var(--arf);font-size:13px;font-weight:400}
+.cap{font-weight:700}
+.cap.ar{font-weight:400}
+.new{animation:pop .55s ease both}
+.dim{opacity:.28}
+.dimn{animation:dimout .7s ease both}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes dimout{from{opacity:1}to{opacity:.28}}
 @media (max-width:400px){.opts{grid-template-columns:1fr}.clock{font-size:26px}}
 </style>
 <section id="solve" class="stack" hidden>
@@ -172,6 +185,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outli
   </div>
   <div class="card stack" id="rreveal" hidden>
     <b id="rans"></b>
+    <div class="player" id="rplayer"></div>
     <div class="methods" id="rmethod"></div>
   </div>
   <div class="row"><button class="btn primary" id="rnext" type="button" hidden>Next</button></div>
@@ -248,6 +262,7 @@ textarea{width:100%;min-height:160px;font:14px/1.4 var(--body);color:var(--ink);
   <button class="btn primary reveal" id="showBtn" type="button">Show the answer and an easy method<span class="ar" dir="rtl" lang="ar">أظهر الإجابة وطريقة الحل السهلة</span></button>
   <div class="card stack" id="preveal" hidden>
     <b id="pans"></b>
+    <div class="player" id="pplayer"></div>
     <div class="methods" id="pmethod"></div>
   </div>
   <div class="nav2">
@@ -371,6 +386,236 @@ const ALL=[
  m:'Say Tom takes some number of bananas. The rest of his 40 fruits are oranges, so the oranges left for Jerry match Tom’s bananas exactly. Test it: Tom takes 10 bananas and 30 oranges, Jerry gets 10 oranges. A, C and D fail if Tom takes 40 bananas.',
  ar:'افترض أن توم أخذ عددًا من الموز. باقي فواكهه الأربعين برتقال، فالبرتقال الذي يبقى لجيري يساوي تمامًا عدد موز توم. مثال: توم يأخذ 10 موزات و30 برتقالة، فيبقى لجيري 10 برتقالات. الخيارات '+M('A')+' و '+M('C')+' و '+M('D')+' تفشل إذا أخذ توم 40 موزة.'}
 ];
+/* step-by-step visuals: K is the current step; a(s, x) shows x from step s and animates it on step s */
+let K=0;
+const GD='var(--good)',BD='var(--bad)',AC='var(--accent)',MU='var(--muted)',MK='var(--mark)',INK='#152238';
+const a=(s,x)=>K<s?'':K===s?'<g class="new">'+x+'</g>':x;
+const T=(x,y,t,o)=>{o=o||{};return '<text x="'+x+'" y="'+y+'" text-anchor="'+(o.a||'middle')+'" font-size="'+(o.s||13)+'"'+(o.b?' font-weight="700"':'')+(o.c?' style="fill:'+o.c+'"':'')+'>'+t+'</text>';};
+const R=(x,y,w,h,f,st,sw)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+(f||'none')+'" stroke="'+(st||'currentColor')+'" stroke-width="'+(sw||1)+'"/>';
+const Ln=(x1,y1,x2,y2,c,w,d)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+(c||'currentColor')+'" stroke-width="'+(w||1.5)+'" stroke-linecap="round"'+(d?' stroke-dasharray="4 4"':'')+'/>';
+const Ci=(x,y,r,f,st,sw)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+(f||'none')+'" stroke="'+(st||'currentColor')+'" stroke-width="'+(sw||1)+'"/>';
+const Pg=(pts,f,st,sw)=>'<polygon points="'+pts+'" fill="'+(f||'none')+'" stroke="'+(st||'currentColor')+'" stroke-width="'+(sw||1)+'" stroke-linejoin="round"/>';
+const Arc=(x1,x2,y,up,c)=>'<path d="M'+x1+' '+y+' Q'+((x1+x2)/2)+' '+(y-up)+' '+x2+' '+y+'" fill="none" stroke="'+(c||AC)+'" stroke-width="2"/>';
+const Arr=(x1,y1,x2,y2,c)=>{const t=Math.atan2(y2-y1,x2-x1),p=d=>(x2-7*Math.cos(t)+d*4*Math.sin(t)).toFixed(1)+','+(y2-7*Math.sin(t)-d*4*Math.cos(t)).toFixed(1);return Ln(x1,y1,x2,y2,c,1.5)+'<polygon points="'+x2+','+y2+' '+p(1)+' '+p(-1)+'" fill="'+(c||'currentColor')+'"/>';};
+const ages=(nm,ar,s1,s2)=>({h:124,c:[
+ ['The father is in both sums.','الأب موجود في المجموعين.'],
+ ['Subtract the sums and the father cancels.','اطرح المجموعين فيختفي عمر الأب.'],
+ ['Grandfather minus '+nm+' is '+(s2-s1)+'. That was his age when she was born.','عمر الجد ناقص عمر '+ar+' يساوي '+(s2-s1)+'. هذا عمره عندما وُلدت.']],
+ d:()=>{const f=K>=1?'var(--line)':'#f5a04a',fc=K>=1?0:INK;
+  let s=R(30,14,50,26,'#f4a6c0')+T(55,31,nm,{s:11,b:1,c:INK})+R(80,14,90,26,f)+T(125,31,'Father',{s:11,c:fc})+T(300,31,'= '+s1,{a:'end',s:13,b:1});
+  s+=R(80,54,90,26,f)+T(125,71,'Father',{s:11,c:fc})+R(170,54,80,26,'#8fd0f2')+T(210,71,'Grandfather',{s:11,b:1,c:INK})+T(300,71,'= '+s2,{a:'end',s:13,b:1});
+  s+=a(1,Ln(84,38,166,16,BD,2)+Ln(84,78,166,56,BD,2));
+  return s+a(2,T(160,110,'Grandfather − '+nm+' = '+s2+' − '+s1+' = '+(s2-s1),{s:13,b:1,c:GD}));}});
+
+const V={
+1:{h:76,c:[
+ ['Divisible by 4 and by 10 means divisible by 20.','يقبل القسمة على 4 وعلى 10 يعني أنه يقبل القسمة على 20.'],
+ ['Divide each choice by 20.','اقسم كل خيار على 20.'],
+ ['Only 640 gives a whole number: 32.','العدد 640 فقط يعطي عددًا صحيحًا وهو 32.']],
+ d:()=>{const n=[130,250,570,640],r=['6.5 ✗','12.5 ✗','28.5 ✗'];return n.map((v,i)=>T(46+76*i,28,v,{s:18,b:1})).join('')+a(1,r.map((v,i)=>T(46+76*i,56,'÷ 20 = '+v,{s:10,c:BD})).join(''))+a(2,T(274,56,'÷ 20 = 32 ✓',{s:10,b:1,c:GD})+R(240,8,68,58,'none',GD,2));}},
+2:{h:185,c:[
+ ['The side must fit whole 60 cm tiles and whole 50 cm tiles.','طول الضلع يجب أن يناسب بلاطات كاملة عرضها 60 سم وبلاطات كاملة عرضها 50 سم.'],
+ ['Smallest side: the lowest common multiple of 60 and 50 is 300 cm. Five orange tiles fit across.','أصغر طول: المضاعف المشترك الأصغر للعددين 60 و50 هو 300 سم. خمس بلاطات برتقالية في الصف.'],
+ ['Going down: 3 orange rows (180 cm) and 3 green rows (120 cm) make 300 cm.','نزولًا: 3 صفوف برتقالية (180 سم) و3 صفوف خضراء (120 سم) مجموعها 300 سم.'],
+ ['Each green row has 300 ÷ 50 = 6 tiles. 3 rows × 6 = 18.','في كل صف أخضر 6 بلاطات لأن '+M('300 ÷ 50 = 6')+'. إذن '+M('3 × 6 = 18')+'.']],
+ d:()=>{const O='#f47c20',Gn='#b5d321',row=(y,n,w,h,f)=>{let s='';for(let i=0;i<n;i++)s+=R(20+i*w,y,w,h,f);return s;};
+  return (K===0?T(95,100,'? cm',{s:15,c:MU}):'')+a(1,row(20,5,30,30,O)+T(245,40,'300 cm',{b:1,s:15})+T(245,58,'5 × 60',{s:11,c:MU}))
+  +a(2,row(50,6,25,20,Gn)+row(70,5,30,30,O)+row(100,6,25,20,Gn)+row(120,5,30,30,O)+row(150,6,25,20,Gn)+T(245,95,'180 + 120',{s:12})+T(245,112,'= 300',{s:12}))
+  +a(3,T(245,148,'3 × 6 = 18',{b:1,s:16,c:GD}))+R(20,20,150,150,'none','currentColor',2);}},
+3:{h:118,c:[
+ ['Three pieces from ten digits. Keep them short: one 4-digit number and two 3-digit numbers.','ثلاث قطع من عشرة أرقام. اجعلها قصيرة: عدد من 4 أرقام وعددان من 3 أرقام.'],
+ ['4-digit piece first.','العدد ذو الأربعة أرقام في البداية.'],
+ ['4-digit piece in the middle.','العدد ذو الأربعة أرقام في الوسط.'],
+ ['4-digit piece last: the smallest sum. Two 4-digit pieces would include 5254 or 5487, already too big.','العدد ذو الأربعة أرقام في النهاية: هذا أصغر مجموع. لو استخدمنا عددين من 4 أرقام لكان أحدهما 5254 أو 5487 وهو كبير جدًا.']],
+ d:()=>T(160,26,'5254873561',{s:22,b:1})+a(1,T(160,56,'5254 + 873 + 561 = 6688',{s:13}))+a(2,T(160,80,'525 + 4873 + 561 = 5959',{s:13}))+a(3,T(160,106,'525 + 487 + 3561 = 4573 ✓',{s:14,b:1,c:GD}))},
+4:{h:92,c:[
+ ['From 4 to 7 is 3, split into 10 equal steps.','المسافة من 4 إلى 7 هي 3 وهي مقسّمة إلى 10 خطوات متساوية.'],
+ ['Each step is 0.3.','كل خطوة تساوي 0.3.'],
+ ['The arrow is 3 steps before 7: 7 − 0.9 = 6.1.','السهم قبل العدد 7 بثلاث خطوات: '+M('7 − 0.9 = 6.1')+'.']],
+ d:()=>{let s=Ln(20,40,280,40);for(let k=0;k<=10;k++)s+=Ln(20+k*26,33,20+k*26,47);s+=T(20,64,'4',{s:14})+T(280,64,'7',{s:14})+(K<2?T(202,64,'?',{s:14,b:1}):'');
+  s+=a(1,Arc(20,46,33,18)+T(33,14,'0.3',{s:11,b:1,c:AC})+T(150,86,'3 ÷ 10 = 0.3',{s:12}));
+  return s+a(2,Arc(280,254,33,18,GD)+Arc(254,228,33,18,GD)+Arc(228,202,33,18,GD)+Ci(202,40,5,GD,GD)+T(202,64,'6.1',{s:14,b:1,c:GD}));}},
+5:{h:130,c:[
+ ['Wednesday ends with 4 gamers. The target is more than 80.','ينتهي يوم الأربعاء بأربعة لاعبين. الهدف أكثر من 80.'],
+ ['Everyone invites 2 more, so the group becomes 3 times bigger: 12.','كل لاعب يدعو لاعبَين، فيصبح العدد ثلاثة أضعاف: 12.'],
+ ['Friday: 36. Still under 80.','الجمعة: 36. ما زال أقل من 80.'],
+ ['Saturday: 108. The first day over 80.','السبت: 108. أول يوم يتجاوز 80.']],
+ d:()=>{const D=[['Wed',4],['Thu',12],['Fri',36],['Sat',108]];let s='';D.forEach((r,i)=>{const y=22+i*27;s+=a(i,T(10,y+13,r[0],{a:'start',s:12})+R(60,y,r[1]*2,18,i===3?GD:'var(--tri)')+T(66+r[1]*2,y+13,r[1],{a:'start',s:12,b:1}));});
+  return s+Ln(220,8,220,124,BD,1.5,1)+T(224,16,'80',{a:'start',s:11,c:BD});}},
+6:{h:136,c:[
+ ['Pretend all 10 days were normal: 80 plants.','افترض أن الأيام العشرة كلها عادية: 80 نبتة.'],
+ ['That is 24 short of 104.','ينقصنا 24 نبتة لنصل إلى 104.'],
+ ['Each busy day adds 6 extra. 24 ÷ 6 = 4 busy days.','كل يوم مزدحم يضيف 6 نبتات. إذن 4 أيام مزدحمة لأن '+M('24 ÷ 6 = 4')+'.']],
+ d:()=>{let s='',p='';for(let i=0;i<10;i++)s+=R(20+28*i,30,26,32,'var(--tri)')+T(33+28*i,51,'8',{s:13});for(let i=0;i<4;i++)p+=R(20+28*i,10,26,20,MK)+T(33+28*i,24,'+6',{s:11,b:1,c:INK});
+  return s+T(160,84,'10 × 8 = 80',{s:13})+a(1,T(160,104,'104 − 80 = 24',{s:13}))+a(2,p+T(160,126,'24 ÷ 6 = 4',{s:15,b:1,c:GD}));}},
+7:{h:106,c:[
+ [F(13,4)+' cm is the same as 26 eighths.',M(F(13,4))+' سم تساوي 26 ثُمنًا.'],
+ ['Cut '+F(1,2)+' cm from the right: that is 4 eighths.','اقطع نصف سنتيمتر من اليمين، أي 4 أثمان.'],
+ ['Cut 3 eighths from the left.','اقطع 3 أثمان من اليسار.'],
+ ['19 eighths are left. Split into 19 equal parts, each part is '+F(1,8)+' cm.','يبقى 19 ثُمنًا. عند تقسيمها إلى 19 جزءًا متساويًا يكون كل جزء '+M(F(1,8))+' سم.']],
+ d:()=>{let s='';for(let i=0;i<26;i++){const cut=(i>=22&&K>=1)||(i<3&&K>=2);s+=R(17+11*i,28,11,26,cut?'var(--line)':K>=3?'var(--sq)':'var(--tri)');}
+  return s+T(160,18,'26 eighths',{s:12})+a(1,T(281,72,'− 4',{s:13,b:1,c:BD}))+a(2,T(33,72,'− 3',{s:13,b:1,c:BD}))+a(3,T(160,72,'19 eighths',{s:13,b:1,c:GD})+T(160,96,'19 eighths ÷ 19 = 1 eighth',{s:13}));}},
+8:{h:134,c:[
+ ['Find the highest and the lowest price.','ابحث عن أعلى سعر وأقل سعر.'],
+ ['Highest: biscuits 1.85. Lowest: chips 1.09, not 1.18.','الأعلى: البسكويت 1.85. الأقل: الشيبس 1.09 وليس 1.18.'],
+ ['Subtract: 1.85 − 1.09 = 0.76.','اطرح: '+M('1.85 − 1.09 = 0.76')+'.']],
+ d:()=>{const D=[['Chocolate',1.70],['Ice cream',1.18],['Biscuits',1.85],['Chips',1.09]];let s='';D.forEach((r,i)=>{const y=10+i*25,w=Math.round((r[1]-1)*200),hi=K>=1&&i>=2;s+=T(8,y+12,r[0],{a:'start',s:11})+R(84,y,w,16,hi?(i===2?AC:MK):'var(--tri)')+T(90+w,y+12,r[1].toFixed(2),{a:'start',s:12,b:hi?1:0});});
+  return s+a(2,T(160,126,'1.85 − 1.09 = 0.76',{s:15,b:1,c:GD}));}},
+9:{h:98,c:[
+ ['Multiply the limits by 15: A is between 75 and 90.','اضرب الحدّين في 15: العدد '+M('A')+' بين 75 و90.'],
+ ['A must be more than 75 and less than 90. The ends are not included.','يجب أن يكون '+M('A')+' أكبر من 75 وأصغر من 90. الطرفان غير مشمولين.'],
+ ['Of the choices, only 76 is inside.','من بين الخيارات، 76 فقط يقع في هذا المجال.']],
+ d:()=>{const x=n=>30+13*(n-72);let s=Ln(20,50,300,50);for(let n=72;n<=92;n++)s+=Ln(x(n),46,x(n),54,'currentColor',1);
+  s+=T(x(75),74,'75',{s:12,b:1})+T(x(90),74,'90',{s:12,b:1})+T(x(75),90,'5 × 15',{s:9,c:MU})+T(x(90),90,'6 × 15',{s:9,c:MU});
+  s+=a(1,Ln(x(75),50,x(90),50,AC,5)+Ci(x(75),50,5,'var(--surface)',AC,2)+Ci(x(90),50,5,'var(--surface)',AC,2));
+  return s+a(2,Ci(x(73),50,3,BD,BD)+Ci(x(74),50,3,BD,BD)+T(x(73)-6,14,'73 ✗',{s:9,c:BD})+T(x(74)-3,26,'74 ✗',{s:9,c:BD})+T(x(75),38,'75 ✗',{s:9,c:BD})+Ci(x(76),50,5,GD,GD)+T(x(76)+8,32,'76 ✓',{a:'start',s:13,b:1,c:GD}));}},
+10:{h:152,c:[
+ ['Opposite sides of a rectangle are equal.','الأضلاع المتقابلة في المستطيل متساوية.'],
+ ['Add two different sides: 3a + 1.','اجمع ضلعين مختلفين: '+M('3a + 1')+'.'],
+ ['The perimeter is twice that: 6a + 2.','المحيط ضعف ذلك: '+M('6a + 2')+'.']],
+ d:()=>R(64,14,166,80,'var(--tri)','currentColor',1.5)+T(147,110,'2a − 1',{s:13,b:1})+T(236,58,'a + 2',{a:'start',s:13,b:1})+a(1,T(147,31,'2a − 1',{s:13,b:1,c:AC})+T(58,58,'a + 2',{a:'end',s:13,b:1,c:AC})+T(160,130,'(2a − 1) + (a + 2) = 3a + 1',{s:12}))+a(2,T(160,148,'2 × (3a + 1) = 6a + 2',{s:14,b:1,c:GD}))},
+11:{h:96,c:[
+ ['16 December is a Wednesday.','16 ديسمبر يوم أربعاء.'],
+ ['Jump a week at a time: 23 and 30 December are Wednesdays too.','اقفز أسبوعًا أسبوعًا: 23 و30 ديسمبر يوما أربعاء أيضًا.'],
+ ['31 December is Thursday, so 1 January is Friday.','31 ديسمبر خميس، إذن 1 يناير جمعة.'],
+ ['Count on to the first Tuesday: 5 January.','تابع العدّ حتى أول ثلاثاء: 5 يناير.']],
+ d:()=>{const D=[['Wed',16,0],['Wed',23,1],['Wed',30,1],['Thu',31,2],['Fri',1,2],['Sat',2,3],['Sun',3,3],['Mon',4,3],['Tue',5,3]];let s=T(16,14,'December',{a:'start',s:10,c:MU});
+  D.forEach((r,i)=>{const x=16+32*i,last=i===8,c=last?'var(--surface)':0;s+=a(r[2],R(x,22,30,44,last?GD:(r[0]==='Wed'?'var(--tri)':'var(--surface)'))+T(x+15,38,r[0],{s:10,c:c})+T(x+15,58,r[1],{s:14,b:1,c:c}));});
+  return s+a(2,T(144,14,'January',{a:'start',s:10,c:MU}))+a(3,T(160,88,'Tuesday 5 January',{s:13,b:1,c:GD}));}},
+12:{h:96,c:[
+ ['From the 2nd term to the 4th is two steps.','من الحد الثاني إلى الحد الرابع خطوتان.'],
+ ['65 − 53 = 12 for two steps, so one step is 6.','الفرق 12 لخطوتين، فالخطوة الواحدة 6.'],
+ ['Go back one step from 53: the 1st term is 47.','ارجع خطوة واحدة من 53: الحد الأول 47.']],
+ d:()=>{const cx=[50,125,200,275],v=[K>=2?'47':'?','53',K>=2?'59':'?','65'];let s='';cx.forEach((x,i)=>{const g=i===0&&K>=2;s+=R(x-25,40,50,32,g?GD:'var(--tri)')+T(x,62,v[i],{s:16,b:1,c:g?'var(--surface)':0})+T(x,88,['1st','2nd','3rd','4th'][i],{s:10,c:MU});});
+  return s+a(1,Arc(125,200,38,24)+Arc(200,275,38,24)+T(162,18,'+6',{s:12,b:1,c:AC})+T(237,18,'+6',{s:12,b:1,c:AC}))+a(2,Arc(125,50,38,24,GD)+T(88,18,'−6',{s:12,b:1,c:GD}));}},
+13:{h:118,c:[
+ ['Nine is odd. Only perfect squares have an odd number of divisors: 144 and 196.','العدد 9 فردي. المربعات الكاملة فقط لها عدد فردي من القواسم: 144 و196.'],
+ ['Count divisors: add 1 to each power, then multiply. 144 has 15.','لعدّ القواسم: أضف 1 إلى كل أُسّ ثم اضرب. للعدد 144 خمسة عشر قاسمًا.'],
+ ['196 has 3 × 3 = 9 divisors.','للعدد 196 تسعة قواسم لأن '+M('3 × 3 = 9')+'.']],
+ d:()=>{const n=[144,150,196,294],u=['12²','✗','14²','✗'];return n.map((v,i)=>T(46+76*i,26,v,{s:18,b:1,c:(i%2)?MU:0})+T(46+76*i,46,u[i],{s:12,b:1,c:(i%2)?BD:AC})).join('')+a(1,T(160,78,'144 = 2⁴ × 3²  →  5 × 3 = 15 ✗',{s:12,c:BD}))+a(2,T(160,104,'196 = 2² × 7²  →  3 × 3 = 9 ✓',{s:13,b:1,c:GD}));}},
+14:{h:128,c:[
+ ['Change every estimate to centimetres.','حوّل كل تقدير إلى سنتيمترات.'],
+ ['Kei 236, Alex 254, Mira 240, Liam 244.','كي 236، أليكس 254، ميرا 240، ليام 244.'],
+ ['Kei is only about 1 cm from 235.','تقدير كي يبعد نحو 1 سم فقط عن 235.']],
+ d:()=>{const D=[['Kei  7.8 × 30.3',236],['Alex  100 × 2.54',254],['Mira  2.4 m',240],['Liam  8 × 30.48',244]],x=v=>120+(v-225)*5.5;let s='';
+  D.forEach((r,i)=>{const y=14+i*25,g=i===0&&K>=2;s+=T(6,y+12,r[0],{a:'start',s:10})+a(1,R(120,y,x(r[1])-120,16,g?GD:'var(--tri)')+T(x(r[1])+4,y+12,r[1],{a:'start',s:11,b:g?1:0}));});
+  return s+Ln(x(235),6,x(235),112,'currentColor',1.5,1)+T(x(235),124,'235 cm',{s:11,b:1})+a(2,T(214,26,'1 cm away',{a:'start',s:10,b:1,c:GD}));}},
+15:{h:160,c:[
+ ['Each blue square has area 9 cm², so its side is 3 cm.','مساحة كل مربع أزرق 9 سم²، فطول ضلعه 3 سم.'],
+ ['Look at one yellow corner. It is a staircase shape.','انظر إلى ركن أصفر واحد. شكله يشبه الدَّرَج.'],
+ ['A staircase has the same perimeter as the rectangle around it: 6 by 3, so 18 cm.','محيط الدرج يساوي محيط المستطيل المحيط به وأبعاده 6 و3، أي 18 سم.'],
+ ['Four corners: 4 × 18 = 72 cm.','أربعة أركان: '+M('4 × 18 = 72')+' سم.']],
+ d:()=>{const sq=[[0,40],[40,20],[40,60],[80,0],[80,40],[80,80],[120,20],[120,60],[160,40]],ox=60,oy=16;
+  const st=(fx,fy)=>[[0,0],[80,0],[80,20],[40,20],[40,40],[0,40]].map(p=>(ox+(fx?200-p[0]:p[0]))+','+(oy+(fy?120-p[1]:p[1]))).join(' ');
+  let s=R(ox,oy,200,120,'var(--yel)','currentColor',1.5)+sq.map(p=>R(ox+p[0],oy+p[1],40,40,'var(--tri)')).join('')+T(ox+100,oy+64,'3 cm',{s:11});
+  s+=a(1,Pg(st(0,0),'none',AC,3));
+  s+=a(2,'<rect x="'+ox+'" y="'+oy+'" width="80" height="40" fill="none" stroke="'+GD+'" stroke-width="2" stroke-dasharray="5 3"/>'+T(ox+40,oy-4,'6',{s:12,b:1,c:GD})+T(ox-6,oy+24,'3',{a:'end',s:12,b:1,c:GD})+T(24,154,'2 × (6 + 3) = 18',{a:'start',s:13}));
+  return s+a(3,Pg(st(1,0),'none',AC,3)+Pg(st(0,1),'none',AC,3)+Pg(st(1,1),'none',AC,3)+T(296,154,'4 × 18 = 72 cm',{a:'end',s:14,b:1,c:GD}));}},
+16:{h:150,c:[
+ ['A cube has 6 equal square faces.','للمكعب 6 أوجه مربعة متساوية.'],
+ ['Share the area equally: each face is 25 cm².','وزّع المساحة بالتساوي: مساحة كل وجه 25 سم².'],
+ ['A square of area 25 has side 5 cm.','المربع الذي مساحته 25 طول ضلعه 5 سم.']],
+ d:()=>{const P=[[145,8],[115,38],[145,38],[175,38],[205,38],[145,68]];return P.map((p,i)=>{const g=K>=2&&i===2;return R(p[0],p[1],30,30,g?GD:'var(--tri)')+a(1,T(p[0]+15,p[1]+20,'25',{s:12,c:g?'var(--surface)':0}));}).join('')+a(1,T(160,122,'150 ÷ 6 = 25 cm²',{s:13}))+a(2,T(160,144,'5 × 5 = 25  →  edge 5 cm',{s:14,b:1,c:GD}));}},
+17:{h:222,c:[
+ ['Each triangle side is 18 ÷ 3 = 6 cm. Every edge in the figure is 6 cm.','طول ضلع المثلث 6 سم لأن '+M('18 ÷ 3 = 6')+'. كل ضلع في الشكل طوله 6 سم.'],
+ ['One arm shows 4 outside edges: 2 on the square and 2 on the triangle.','كل ذراع يظهر منه 4 أضلاع خارجية: ضلعان من المربع وضلعان من المثلث.'],
+ ['Three arms: 12 outside edges. 12 × 6 = 72 cm.','ثلاثة أذرع: 12 ضلعًا خارجيًا. '+M('12 × 6 = 72')+' سم.']],
+ d:()=>{const E=[[[-30,0],[-30,60]],[[30,0],[30,60]],[[-30,60],[0,111.96]],[[30,60],[0,111.96]]],E2=[[[30,0],[81.96,-30]],[[0,-51.96],[51.96,-81.96]],[[51.96,-81.96],[111.96,-81.96]],[[111.96,-81.96],[81.96,-30]]];
+  const ed=(L,m)=>L.map(e=>Ln(m*e[0][0],e[0][1],m*e[1][0],e[1][1],AC,5)).join('');
+  const base='<g stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><g fill="var(--sq)"><polygon points="-30,0 30,0 30,60 -30,60"/><polygon points="30,0 0,-51.96 51.96,-81.96 81.96,-30"/><polygon points="-30,0 0,-51.96 -51.96,-81.96 -81.96,-30"/></g><g fill="var(--tri)"><polygon points="-30,0 30,0 0,-51.96"/><polygon points="-30,60 30,60 0,111.96"/><polygon points="51.96,-81.96 111.96,-81.96 81.96,-30"/><polygon points="-51.96,-81.96 -111.96,-81.96 -81.96,-30"/></g></g>';
+  return '<g transform="translate(160,92) scale(.85)">'+base+a(1,ed(E,1))+a(2,ed(E2,1)+ed(E2,-1))+'</g>'+(K<2?T(160,214,'every edge = 6 cm',{s:13}):'')+a(2,T(160,214,'12 × 6 = 72 cm',{s:15,b:1,c:GD}));}},
+18:{h:146,c:[
+ ['Each area is the product of two edges.','كل مساحة هي حاصل ضرب ضلعين.'],
+ ['Edges 4, 5 and 6 fit: 4 × 5 = 20, 4 × 6 = 24, 5 × 6 = 30.','الأضلاع 4 و5 و6 مناسبة: '+M('4 × 5 = 20')+' و '+M('4 × 6 = 24')+' و '+M('5 × 6 = 30')+'.'],
+ ['Volume = 4 × 5 × 6 = 120 cm³.','الحجم '+M('4 × 5 × 6 = 120')+' سم³.']],
+ d:()=>Pg('60,50 95,20 205,20 170,50','#f5a04a')+Pg('170,50 205,20 205,90 170,120','#9ccc3c')+R(60,50,110,70,'#8fd0f2')+T(115,90,'30',{s:15,b:1,c:INK})+T(133,40,'24',{s:13,b:1,c:INK})+T(188,74,'20',{s:13,b:1,c:INK})
+  +a(1,T(115,137,'6',{s:14,b:1,c:AC})+T(53,90,'5',{a:'end',s:14,b:1,c:AC})+T(70,32,'4',{a:'end',s:14,b:1,c:AC}))+a(2,T(262,62,'4 × 5 × 6',{s:13})+T(262,84,'= 120 cm³',{s:14,b:1,c:GD}))},
+19:{h:122,c:[
+ ['Without A the range is 20 − 9 = 11. For a range of 13, A must lie outside.','بدون '+M('A')+' المدى 11. ليصبح المدى 13 يجب أن يقع '+M('A')+' خارج هذه القيم.'],
+ ['A as the largest value: 9 + 13 = 22.','إذا كان '+M('A')+' أكبر قيمة: '+M('9 + 13 = 22')+'.'],
+ ['A as the smallest value: 20 − 13 = 7. Sum: 22 + 7 = 29.','إذا كان '+M('A')+' أصغر قيمة: '+M('20 − 13 = 7')+'. المجموع '+M('22 + 7 = 29')+'.']],
+ d:()=>{const x=n=>18+15*(n-5);let s=Ln(10,52,310,52);[9,12,15,17,20].forEach(n=>{s+=Ci(x(n),52,5,'currentColor')+T(x(n),70,n,{s:11});});
+  const br=(p,q,y,c,t)=>Ln(x(p),y,x(q),y,c,2)+Ln(x(p),y-4,x(p),y+4,c,2)+Ln(x(q),y-4,x(q),y+4,c,2)+T((x(p)+x(q))/2,y-5,t,{s:11,b:1,c:c});
+  s+=br(9,20,38,MU,'11')+a(1,br(9,22,20,AC,'13')+Ci(x(22),52,6,AC,AC)+T(x(22),70,'22',{s:12,b:1,c:AC}));
+  return s+a(2,br(7,20,94,GD,'13')+Ci(x(7),52,6,GD,GD)+T(x(7),70,'7',{s:12,b:1,c:GD})+T(160,116,'22 + 7 = 29',{s:14,b:1,c:GD}));}},
+20:{h:146,c:[
+ ['Five values in all.','خمس قيم في المجموع.'],
+ ['Add them: 325.','اجمعها: 325.'],
+ ['Divide by 5: the average is 65.','اقسم على 5: المتوسط 65.']],
+ d:()=>{const v=[50,55,70,70,80];let s=Ln(30,115,290,115);v.forEach((n,i)=>{const h=n*1.2,x=42+50*i;s+=R(x,115-h,36,h,'var(--tri)')+T(x+18,107,n,{s:12});});
+  return s+a(1,T(160,138,'50 + 55 + 70 + 70 + 80 = 325',{s:13}))+a(2,Ln(30,37,290,37,GD,2,1)+T(296,41,'65',{a:'start',s:13,b:1,c:GD}));}},
+21:{h:224,c:[
+ ['The chart shows pages read by four students, and nothing else.','الرسم يعرض عدد الصفحات التي قرأها أربعة طلاب فقط.'],
+ ['Zoe and Ava are both on the chart: 36 − 24 = 12. So B can be answered.','زوي وآفا موجودتان في الرسم: '+M('36 − 24 = 12')+'. إذن يمكن الإجابة عن '+M('B')+'.']],
+ d:()=>{const D=[['James',32],['Ava',24],['Noah',28],['Zoe',36]];let s='';for(let v=0;v<=40;v+=8){const y=184-v*4;s+=Ln(40,y,310,y,'var(--line)',1)+T(34,y+4,v,{a:'end',s:11});}
+  D.forEach((r,k)=>{const x=58+k*66,h=r[1]*4,hi=K>=1&&(k===1||k===3);s+=R(x,184-h,44,h,hi?AC:MK,'none')+T(x+22,178-h,r[1],{s:11,b:hi?1:0})+T(x+22,200,r[0],{s:12});});
+  return s+Ln(40,184,310,184)+a(1,T(175,219,'36 − 24 = 12 pages',{s:13,b:1,c:GD}));}},
+22:{h:182,c:[
+ ['Write 1 to 45. Cross out 1: it is not prime.','اكتب الأعداد من 1 إلى 45. اشطب 1 لأنه ليس أوليًا.'],
+ ['Cross out the multiples of 2, but keep 2.','اشطب مضاعفات 2 وأبقِ العدد 2.'],
+ ['Do the same for 3 and 5. No need to test 7, because 7 × 7 = 49 is past 45.','افعل الشيء نفسه مع 3 و5. لا حاجة لاختبار 7 لأن '+M('7 × 7 = 49')+' أكبر من 45.'],
+ ['14 primes are left and one of them is 19: the probability is '+F(1,14)+'.','يبقى 14 عددًا أوليًا وأحدها 19: الاحتمال '+M(F(1,14))+'.']],
+ d:()=>{const cs=n=>n===1?0:(n%2===0&&n>2)?1:((n%3===0&&n>3)||(n%5===0&&n>5))?2:9;let s='';
+  for(let n=1;n<=45;n++){const x=16+((n-1)%9)*32,y=8+Math.floor((n-1)/9)*28,st=cs(n),out=K>=st,pr=!out&&K>=3;
+   s+='<g'+(out?' class="'+(K===st?'dimn':'dim')+'"':'')+'>'+R(x,y,30,26,pr?(n===19?AC:'var(--sq)'):'var(--surface)','var(--line)')+T(x+15,y+18,n,{s:12,b:pr?1:0,c:(pr&&n===19)?'var(--on-accent)':0})+(out?Ln(x+5,y+21,x+25,y+5,BD,1.5):'')+'</g>';}
+  return s+a(3,T(160,170,'14 primes  →  1 out of 14',{s:14,b:1,c:GD}));}},
+23:{h:126,c:[
+ ['Yuri ends in i, so pass 1 goes to Ingrid.','اسم Yuri ينتهي بالحرف i، فالتمريرة الأولى إلى Ingrid.'],
+ ['Ingrid ends in d: Danila. Danila ends in a: Alice.','Ingrid ينتهي بالحرف d فالكرة إلى Danila، ثم Danila ينتهي بالحرف a فالكرة إلى Alice.'],
+ ['Alice passes to Edwin, and Edwin to Noah. The 5th pass reaches Noah.','Alice تمرّر إلى Edwin، ثم Edwin يمرّر إلى Noah. التمريرة الخامسة تصل إلى Noah.']],
+ d:()=>{const P=[['Yuri',55,30,0],['Ingrid',160,30,0],['Danila',265,30,1],['Alice',265,100,1],['Edwin',160,100,2],['Noah',55,100,2]],A=[[93,30,122,30,108,22,0],[198,30,227,30,213,22,1],[265,45,265,85,277,69,1],[227,100,198,100,213,92,2],[122,100,93,100,108,92,2]];let s='';
+  P.forEach((p,i)=>{const g=i===5;s+=a(p[3],R(p[1]-38,p[2]-15,76,30,g?GD:'var(--tri)')+T(p[1],p[2]+5,p[0],{s:13,b:1,c:g?'var(--surface)':0}));});
+  A.forEach((r,i)=>{s+=a(r[6],Arr(r[0],r[1],r[2],r[3],AC)+T(r[4],r[5],i+1,{s:11,b:1,c:AC}));});return s;}},
+24:{h:200,c:[
+ ['Two dice give 6 × 6 = 36 equally likely results.','النردان يعطيان 36 نتيجة متساوية الاحتمال لأن '+M('6 × 6 = 36')+'.'],
+ ['Yellow less than 4: rows 1, 2 and 3.','الأصفر أقل من 4: الصفوف 1 و2 و3.'],
+ ['Blue more than 4: columns 5 and 6. That leaves 6 squares out of 36, which is '+F(1,6)+'.','الأزرق أكبر من 4: العمودان 5 و6. يبقى 6 مربعات من 36 أي '+M(F(1,6))+'.']],
+ d:()=>{let s=T(172,10,'blue die',{s:11,c:MU})+T(56,104,'yellow',{s:11,c:MU})+T(56,117,'die',{s:11,c:MU});for(let i=1;i<=6;i++)s+=T(88+i*24,28,i,{s:12,b:1})+T(90,26+i*24,i,{s:12,b:1});
+  for(let r=1;r<=6;r++)for(let c=1;c<=6;c++){const y=r<=3,w=y&&c>=5;s+=R(76+c*24,10+r*24,24,24,(K>=2&&w)?GD:(K>=1&&y)?'var(--yel)':'var(--surface)','var(--muted)');}
+  return s+a(1,T(252,76,'less than 4',{a:'start',s:10,b:1}))+a(2,T(160,195,'6 out of 36 = 1 out of 6',{s:14,b:1,c:GD}));}},
+25:{h:128,c:[
+ ['All six cards add up to 8.','مجموع البطاقات الست يساوي 8.'],
+ ['Removing a negative card raises the total. Without −5 it is 13: not enough.','إزالة بطاقة سالبة تزيد المجموع. بدون '+M('−5')+' يصبح 13 وهذا لا يكفي.'],
+ ['Remove −2 as well: 15, which is more than 14. Two cards.','أزل '+M('−2')+' أيضًا: يصبح 15 وهو أكبر من 14. إذن بطاقتان.']],
+ d:()=>{const v=['−2','3','1','4','−5','7'];let s='';v.forEach((t,i)=>{const out=(i===4&&K>=1)||(i===0&&K>=2),nw=(i===4&&K===1)||(i===0&&K===2),x=35+50*i;s+='<g'+(out?' class="'+(nw?'dimn':'dim')+'"':'')+'>'+Ci(x,32,19,'var(--sq)')+T(x,37,t,{s:15,b:1})+(out?Ln(x-14,46,x+14,18,BD,2):'')+'</g>';});
+  return s+T(160,76,'total = 8',{s:13})+a(1,T(160,96,'without −5:  8 + 5 = 13',{s:13}))+a(2,T(160,118,'without −2 too:  13 + 2 = 15 ✓',{s:14,b:1,c:GD}));}},
+26:{h:152,c:[
+ ['Second scale: two L balls balance K, M and N together.','الميزان الثاني: كرتان من '+M('L')+' توازنان '+M('K')+' و '+M('M')+' و '+M('N')+' معًا.'],
+ ['Add one more L to each side. It still balances.','أضف كرة '+M('L')+' إلى كل كفّة. يبقى الميزان متوازنًا.'],
+ ['The right side is now all four balls: 120 g. So three L balls weigh 120 g.','الكفّة اليمنى الآن فيها الكرات الأربع كلها: 120 غ. إذن ثلاث كرات '+M('L')+' وزنها 120 غ.'],
+ ['L = 40 g. From the first scale K + L = 60, so K = 20 g. M and N are 30 g each.',M('L = 40')+' غ. من الميزان الأول '+M('K + L = 60')+' إذن '+M('K = 20')+' غ. وزن كل من '+M('M')+' و '+M('N')+' هو 30 غ.']],
+ d:()=>{const col={K:'#f4a6c0',L:'#f2d53c',M:'#4aa3e0',N:'#9ccc3c'},ball=(l,x,y,ring)=>Ci(x,y,11,col[l],ring?AC:'currentColor',ring?3:1)+T(x,y+4,l,{s:11,b:1,c:INK}),lx=100,rx=220;
+  let s=Ln(lx,72,rx,72,'currentColor',2)+Ln(160,72,160,104,'currentColor',3)+R(140,104,40,6,'currentColor')+Ln(lx-30,68,lx+30,68,'currentColor',3)+Ln(rx-30,68,rx+30,68,'currentColor',3);
+  s+=ball('L',lx-11,56)+ball('L',lx+11,56)+ball('M',rx-11,56)+ball('N',rx+11,56)+(K>=1?ball('K',rx-11,37):ball('K',rx,37));
+  return s+a(1,ball('L',lx,37,1)+ball('L',rx+11,37,1))+a(2,T(160,128,'L + L + L = all four balls = 120 g',{s:12}))+a(3,T(160,147,'L = 40   K = 20   M = N = 30',{s:14,b:1,c:GD}));}},
+27:{h:120,c:[
+ ['A chestnut is 4 and a peanut is 1. Use as many 4s as fit into 23.','الكستناء تساوي 4 والفول السوداني يساوي 1. استخدم أكبر عدد ممكن من الأربعات داخل 23.'],
+ ['Five chestnuts make 20. Six would be 24, which is too many.','خمس حبات كستناء تساوي 20. ست حبات تساوي 24 وهذا أكثر من المطلوب.'],
+ ['Three peanuts complete it: 20 + 3 = 23. That is option A.','ثلاث حبات فول سوداني تكمل العدد: '+M('20 + 3 = 23')+'. هذا هو الخيار '+M('A')+'.']],
+ d:()=>{let c='',p='';for(let i=0;i<5;i++)c+=Ci(40+34*i,56,14,'#a9713a')+T(40+34*i,61,'4',{s:13,b:1,c:'#ffffff'});for(let i=0;i<3;i++)p+=Ci(218+26*i,56,10,'#e2c07a')+T(218+26*i,60,'1',{s:11,b:1,c:INK});
+  return T(160,22,'23 = ? × 4 + ? × 1',{s:14})+a(1,c+T(108,92,'5 × 4 = 20',{s:13}))+a(2,p+T(244,92,'+ 3',{s:13})+T(160,114,'20 + 3 = 23 ✓  →  A',{s:14,b:1,c:GD}));}},
+28:ages('Anna','آنا',50,120),
+29:ages('Clara','كلارا',55,115),
+30:{h:136,c:[
+ ['Say Tom takes 10 bananas. His other 30 fruits must be oranges.','افترض أن توم أخذ 10 موزات. إذن فواكهه الثلاثون الأخرى برتقال.'],
+ ['Jerry gets what is left: 40 − 30 = 10 oranges, and 30 bananas.','جيري يأخذ الباقي: 10 برتقالات لأن '+M('40 − 30 = 10')+'، و30 موزة.'],
+ ['The two numbers always match: Tom’s bananas = Jerry’s oranges.','العددان متساويان دائمًا: موز توم يساوي برتقال جيري.']],
+ d:()=>{const Y='#f2d53c',O='#f5a04a',hs=K>=2?GD:'currentColor',hw=K>=2?4:1;
+  let s=T(8,37,'Tom',{a:'start',s:13,b:1})+R(115,18,135,28,O)+T(182,37,'30 oranges',{s:12,c:INK})+R(70,18,45,28,Y,hs,hw)+T(92,37,'10',{s:13,b:1,c:INK})+T(92,12,'bananas',{s:10,c:MU});
+  s+=a(1,T(8,87,'Jerry',{a:'start',s:13,b:1})+R(115,68,135,28,Y)+T(182,87,'30 bananas',{s:12,c:INK})+R(70,68,45,28,O,hs,hw)+T(92,87,'10',{s:13,b:1,c:INK})+T(92,62,'oranges',{s:10,c:MU}));
+  return s+a(2,T(160,124,'Tom’s bananas = Jerry’s oranges',{s:13,b:1,c:GD}));}}
+};
+let PT=null;
+function mountPlayer(box,q){clearInterval(PT);const v=V[q.p];if(!v){box.innerHTML='';box.hidden=true;return;}box.hidden=false;const n=v.c.length;let k=0;
+ function draw(focus){K=k;box.innerHTML='<div class="pl-head"><b>Steps <span class="ar" lang="ar">· الخطوات</span></b><span class="num muted">'+(k+1)+' / '+n+'</span></div>'
+  +'<div class="fig stage"><svg viewBox="0 0 320 '+(v.h+10)+'" role="img" aria-label="Drawing for step '+(k+1)+' of '+n+'">'+v.d()+'</svg></div>'
+  +'<div class="nav3"><button class="btn" type="button" data-a="b"'+(k===0?' disabled':'')+'>Back<span lang="ar">السابق</span></button><button class="btn" type="button" data-a="p">Play<span lang="ar">تشغيل</span></button><button class="btn primary" type="button" data-a="n"'+(k===n-1?' disabled':'')+'>Next<span lang="ar">التالي</span></button></div>'
+  +'<p class="cap">'+v.c[k][0]+'</p><p class="cap ar" dir="rtl" lang="ar">'+v.c[k][1]+'</p>';
+  if(focus){const b=box.querySelector('[data-a="'+focus+'"]');if(b&&!b.disabled)b.focus();}}
+ box.onclick=e=>{const b=e.target.closest('button');if(!b)return;const act=b.dataset.a;clearInterval(PT);
+  if(act==='b')k=Math.max(0,k-1);else if(act==='n')k=Math.min(n-1,k+1);else{k=0;PT=setInterval(()=>{if(k<n-1){k++;draw();}else clearInterval(PT);},2400);}
+  draw(act);};
+ draw();}
 const QS=[1,7,12,17,21,24,28,30].map(p=>ALL[p-1]);
 const BONUS=ALL[28];
 const TAGS=[['wording','Wording','I misread the question or answered a different one.'],['setup','Setup','I picked the wrong method or did not know how to start.'],['calc','Calculation','My method was fine. I slipped in the working.'],['time','Time','I did not get to it or ran out of time.']];
@@ -420,7 +665,7 @@ function showR(){const p=picks[ri],q=QS[p.i];$('#rcount').textContent=(ri+1)+' o
   $('#rtags').innerHTML='<button class="btn" type="button" data-t="show"><b>Show the method</b>See if there is a faster way.</button>';}
  window.scrollTo(0,0);}
 $('#rtags').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=picks[ri],q=QS[p.i];if(b.dataset.t!=='show')S.tags[p.i]=b.dataset.t;
- $('#ropts').innerHTML=optsHTML(q,S.ans[p.i],true,true);$('#rans').textContent='Answer: '+L[q.a];$('#rmethod').innerHTML=methods(q);$('#rask').hidden=true;$('#rreveal').hidden=false;
+ $('#ropts').innerHTML=optsHTML(q,S.ans[p.i],true,true);$('#rans').textContent='Answer: '+L[q.a];$('#rmethod').innerHTML=methods(q);mountPlayer($('#rplayer'),q);$('#rask').hidden=true;$('#rreveal').hidden=false;
  $('#rnext').hidden=false;$('#rnext').textContent=ri<picks.length-1?'Next question':'Go to the bonus question';};
 $('#rnext').onclick=()=>{if(ri<picks.length-1){ri++;showR();}else startBonus();};
 
@@ -469,7 +714,8 @@ function showP(){const i=P.i,q=ALL[i],sh=P.shown[i];$('#pmeta').textContent='Que
  $('#popts').className='opts'+(q.long?' long':'');$('#popts').innerHTML=optsHTML(q,P.ans[i],sh,sh);
  const st=$('#pstatus');st.hidden=!sh;
  if(sh){if(P.ans[i]===null){st.textContent='You did not choose an answer.';st.style.color='var(--muted)';}else if(P.ans[i]===q.a){st.textContent='Correct.';st.style.color='var(--good)';}else{st.textContent='You chose '+L[P.ans[i]]+'. That is not the answer.';st.style.color='var(--bad)';}
-  $('#pans').textContent='Answer: '+L[q.a];$('#pmethod').innerHTML=methods(q);}
+  $('#pans').textContent='Answer: '+L[q.a];$('#pmethod').innerHTML=methods(q);mountPlayer($('#pplayer'),q);}
+ else{clearInterval(PT);$('#pplayer').innerHTML='';}
  $('#showBtn').hidden=sh;$('#preveal').hidden=!sh;$('#pprev').disabled=i===0;$('#pnext').disabled=i===PN-1;pchips();}
 function pgo(n){P.i=Math.max(0,Math.min(PN-1,n));saveP();showP();window.scrollTo(0,0);}
 $('#paperBtn').onclick=()=>{loadP();phase='paper';view('paper');showP();};
